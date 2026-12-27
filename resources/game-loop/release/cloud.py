@@ -41,6 +41,9 @@ class _Refused(Exception):
     """Roblox read the request and turned it down, so nothing changed."""
 
 
+_MISSED = {"asset_download", "transport", "rate_limited", "remote_status", "model_inventory"}
+
+
 class _API:
     def __init__(self, key: str):
         self.__key = key
@@ -325,6 +328,21 @@ def _moderated(asset: Doc, kind: str, aid: str) -> str:
     return state
 
 
+def _look(aids: Any) -> None:
+    """Read many assets side by side. One that could not be read is read again by itself when its turn comes."""
+    from concurrent.futures import ThreadPoolExecutor
+    s = _active.get()
+
+    def one(aid: str) -> None:
+        try:
+            s.looks[aid] = s.api.request("GET", "/assets/v1/assets/" + aid, params={})
+        except Exception:
+            s.looks.pop(aid, None)
+
+    with ThreadPoolExecutor(8) as pool:
+        list(pool.map(one, dict.fromkeys(map(_rid, aids))))
+
+
 def _asset_proof(ctx: Ctx, aid: str, source: Hash | None = None) -> tuple[Hash, Doc]:
     for ev in _active.get().answers(ctx, aid):
         r = ctx.read("Receipt", ev["body"])
@@ -335,7 +353,7 @@ def _asset_proof(ctx: Ctx, aid: str, source: Hash | None = None) -> tuple[Hash, 
                 continue
             _require(i["run"] == ctx.run and (source is None or
                      (e["input"] == source and e["assetType"] == "Image")), "asset_unapproved")
-            asset = _read("/assets/v1/assets/" + aid)
+            asset = _active.get().looks.pop(aid, None) or _read("/assets/v1/assets/" + aid)
             _require(_moderated(asset, e["assetType"], aid) == "Approved" and
                      _rid(asset["revisionId"]) == r["version"], "asset_revision")
             return ev["body"], e
@@ -352,6 +370,7 @@ def _build(ctx: Ctx, digest: Hash) -> tuple[Doc, Doc]:
              and re.fullmatch("[0-9a-f]{64}", spec["fingerprint"]), "hosted_constants")
     _require(not _DENY.intersection(spec["instances"].values()), "unsupported_change")
     ids = set()
+    _look(a["hosted"] for a in build["assets"])
     for a in build["assets"]:
         h, e = _asset_proof(ctx, a["hosted"])
         receipt = ctx.read("Receipt", h)
@@ -431,6 +450,7 @@ def _prepare(ctx: Ctx, i: Doc, e: Doc, t: Doc) -> tuple[str, str, Doc]:
                 for aid in (r["resource"],*_proof(ctx.raw(r["proof"][-1]))["children"]):
                     parents.setdefault(aid,r["resource"])
         _require(all(aid in parents for aid in _shared(e)),"asset_unapproved")
+        _look({parents[aid] for aid in _shared(e)})
         for parent in {parents[aid] for aid in _shared(e)}:
             _asset_proof(ctx,parent)
         api = _active.get().api
@@ -800,6 +820,9 @@ def reconcile(ctx: Ctx, intent: Hash) -> Doc:
     except _Refused as exc:
         return _receipt(ctx, intent, "absent" if op == "listing" else "rejected", str(exc), **details)
     except Exception as exc:
+        # Roblox took the file. A read that failed on the way changes nothing, so the file is read again a little later.
+        if op == "asset" and "target" in details and (exc.code in _MISSED if isinstance(exc, Fault) else True):
+            return _receipt(ctx, intent, "pending", "read_again_" + (exc.code if isinstance(exc, Fault) else "lost"), **details)
         return _receipt(ctx, intent, "uncertain", (f"asset_cdn {exc.detail}" if exc.code == "asset_cdn" else exc.code)
                         if isinstance(exc, Fault) else "postread_lost", **details)
 

@@ -829,6 +829,46 @@ class Gates(unittest.TestCase):
         self.assertEqual(self.settle("reconcile", w.s.state["pending"][0])[0][1]["status"], "applied")
         self.assertEqual(len(w.remote.writes), 3)
 
+    def test_assets_are_read_side_by_side_and_a_missed_one_again(self) -> None:
+        w = self.w
+        saved = self.round()
+        self.settle("send", saved[0])
+        self.settle("reconcile", saved[0])
+        aids, real, tries = list(w.remote.assets), w.remote.read, []
+        def read(route: str, params: Doc) -> Doc:
+            tries.append(route)
+            if route.endswith("/" + aids[0]) and tries.count(route) == 1:
+                raise RuntimeError("line lost")
+            return real(route, params)
+        w.remote.read = read
+        c._look(aids)
+        for aid in aids:
+            c._asset_proof(w.ctx, aid)
+        self.assertEqual(sorted(tries.count("/assets/v1/assets/" + a) for a in aids), [1, 1, 2])
+        self.assertFalse(w.s.looks)  # Nothing old is used later
+        w.remote.assets[aids[1]]["moderationResult"] = dict(moderationState="Rejected")
+        c._look(aids)
+        self.fault("asset_revision", c._asset_proof, w.ctx, aids[1])
+
+    def test_a_file_that_could_not_be_read_back_is_read_again(self) -> None:
+        w = self.w
+        saved = self.round()
+        self.settle("send", saved[0])
+        real, late = w.remote.read, max(w.remote.assets, key=int)
+        for problem in (Fault("asset_download", ""), RuntimeError("line lost"), Fault("asset_identity", "")):
+            def read(route: str, params: Doc, problem: Exception = problem) -> Doc:
+                if route == "/assets/v1/assets/" + late:
+                    raise problem
+                return real(route, params)
+            w.remote.read = read
+            left = [r for n, r in self.settle("reconcile", w.s.state["pending"][0]) if n == "Reconciled" and
+                    r["status"] != "applied"]
+            self.assertEqual([r["status"] for r in left],  # Something wrong with the file itself still stops here
+                             ["uncertain" if getattr(problem, "code", "") == "asset_identity" else "pending"])
+        w.remote.read = real
+        self.assertEqual(self.settle("reconcile", w.s.state["pending"][0])[0][1]["status"], "applied")
+        self.assertEqual(len(w.remote.writes), 3)
+
     def test_a_round_whose_answer_was_lost_is_read_back_and_can_go_again(self) -> None:
         w = self.w
         saved = self.round()

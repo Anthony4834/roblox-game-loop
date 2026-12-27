@@ -145,6 +145,7 @@ class _Session:
     facts: list[tuple[str, Doc]] = field(default_factory=list)
     sent: bool = False
     inventory: set[str] = field(default_factory=set)
+    looks: dict[str, Doc] = field(default_factory=dict)  # Assets read side by side, each used once
     shot: Any = None  # One look at the live game serves every upload of a round
     index: tuple[int, dict[str, list[Doc]]] = (-1, {})
 
