@@ -26,13 +26,19 @@ from contracts import Fault, _HOME, canonical, projection
 
 class Runtime(unittest.TestCase):
     def setUp(self):
-        # A PC may have only one of the two clients. These tests start neither.
+        # A PC may have only one of the two clients, or no Studio yet. These tests start none of them.
         real=runtime.identify
         def identify(opus):
             return real(opus) if runtime.binary(opus).is_file() else dict(model=runtime.MODELS[opus],version="absent",sha="0"*64)
-        spot=patch.object(runtime,"identify",identify)
-        spot.start()
-        self.addCleanup(spot.stop)
+        from studio import play
+        spots=[patch.object(runtime,"identify",identify)]
+        try:
+            play._installation()
+        except (Fault,OSError):
+            spots+=[patch.object(play,"_installation",return_value=()),patch.object(play,"_fingerprint",return_value={})]
+        for spot in spots:
+            spot.start()
+            self.addCleanup(spot.stop)
 
     def answered(self, role, kind, answers, final=True):
         """Run one real execute() with a stand-in client that returns these answers in turn."""
