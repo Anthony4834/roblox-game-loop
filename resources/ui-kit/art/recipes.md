@@ -27,3 +27,21 @@ Make a 16:9 Roblox game thumbnail. The attached picture shows icons from the gam
 One joke, readable in half a second at 300 pixels wide: one blocky Roblox-style character with a big open emotion, one large object, and what happens between them. The character fills at least half the height. Bright plain background with simple shapes of the real place. At most four words, in fat white letters with a thick dark outline, or none. Show only what players can really do in the game. No collage, no arrows unless the joke needs one, no small print.
 
 The scene: {{object}}
+
+## backdrop
+
+Paint one flat backdrop for the side of a running lane in a Roblox game. The attached picture shows icons from the game: use the same hand, colours and thick dark indigo outlines (#26184A).
+
+It is the side wall of one place, seen exactly straight on like a stage set, no perspective, no vanishing point, horizon level. It fills the whole wide 3:2 canvas from edge to edge. The runner passes it at high speed, so use only about five to seven BIG plain shapes with thick outlines, two or three flat cel-shaded tones each, and calm areas between them. The bottom edge is where the wall meets the floor. The top fifth is ceiling or sky. The left and the right edge must continue into each other, because the picture is repeated side by side: put nothing important on the edges.
+
+The background is softer and a little less saturated than objects standing in front of it would be. No people, faces, animals, text, letters, numbers, logos, sparkles or tiny details. No border.
+
+The place: {{object}}
+
+## floor
+
+Paint one seamless square floor tile for a Roblox game, seen exactly from above, flat, no perspective, no light from a side. The attached picture shows icons from the game: same colours and hand. It repeats in both directions, so every edge must continue on the opposite edge.
+
+A large simple pattern with flat cel-shaded tones, thin darker lines instead of thick outlines, low contrast, so that characters and walls stand out on it. Fill the whole canvas. No objects lying on it unless named, no text, letters, numbers, faces, sparkles, border or shadow.
+
+The floor: {{object}}

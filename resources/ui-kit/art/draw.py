@@ -23,7 +23,7 @@ def recipe(kind, shows):
     text = (HERE/"recipes.md").read_text("utf8")
     body = re.search(r"^## "+re.escape(kind)+r"\n(.*?)(?=^## |\Z)", text, re.M | re.S).group(1).strip()
     return ("Call your built-in image_gen tool exactly once with the request below, with a transparent background unless it is a "
-            "thumbnail. Do nothing else, use no other tool and reply only with done.\n\n"+body.replace("{{object}}", shows))
+            "thumbnail, a backdrop or a floor. Do nothing else, use no other tool and reply only with done.\n\n"+body.replace("{{object}}", shows))
 
 def one(kind, shows, exe=None, env=None, wait=220, alive=lambda: True):
     """The picture as PNG bytes, or None if there was none in time."""
