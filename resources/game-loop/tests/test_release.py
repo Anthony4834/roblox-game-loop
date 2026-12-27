@@ -40,6 +40,7 @@ class Remote:
         self.p = dict(path=PATH, root=True, displayName="Free", description="Original", serverSize=8)
         self.art = dict(assetId=P, icon=None, previews=[])
         self.versions = ["1"]
+        self.live = b""
         self.grants: set[tuple[str, str]] = set()
         self.assets: dict[str, Doc] = {}
         self.items: dict[str, list[Doc]] = {"product": [], "pass": []}
@@ -163,9 +164,10 @@ class Remote:
             return dict(path="operations/list")
         if route == f"/universes/v1/{U}/places/{P}/versions":
             assert kw["params"] == {"versionType": "Published"} and kw["content"].startswith(b"<roblox!")
-            version = str(int(self.versions[0]) + 1)
-            self.versions.insert(0, version)
-            return dict(versionNumber=version)
+            if kw["content"] != self.live:  # The same file again makes no new version
+                self.live = kw["content"]
+                self.versions.insert(0, str(int(self.versions[0]) + 1))
+            return dict(versionNumber=self.versions[0])
         if route.endswith("/luau-execution-session-tasks"):
             assert not route.endswith("/places/" + P + "/luau-execution-session-tasks")
             assert "{{REQUEST_JSON}}" not in kw["json"]["script"]
@@ -484,7 +486,7 @@ class Release(unittest.TestCase):
         # Reading a setting shows whether a lost write landed. A lost test or upload is sent again.
         settled = {"before": "absent", "sent": "applied", "result": "applied"}.get(
             stage) if op in ("configure", "listing") else "absent" if op in ("test", "asset") and stage in (
-            "before", "sent", "result") else None
+            "before", "sent", "result") else "absent" if (op, stage) == ("publish", "before") else None
         self.assertEqual(read["status"], "applied" if stage == "control" else settled or "uncertain", read["reason"])
         w.remote.crash = ""
         if stage != "control" and not settled:
@@ -769,7 +771,15 @@ class Gates(unittest.TestCase):
         first = w.read("Target", w.target)["version"]
         self.fault("effect_applied", lambda: w.arm(w.effect("publish"), logical="publish-one"))
         w.apply(w.effect("publish"), logical="publish-two")  # Only the store pictures differ
-        self.assertGreater(int(w.read("Target", w.target)["version"]), int(first))
+        self.assertEqual(w.read("Target", w.target)["version"], first)  # Roblox makes no second version of one file
+
+    def test_a_publish_that_never_landed_is_sent_again(self) -> None:
+        w = self.w
+        h = w.arm(w.effect("publish"))
+        w.remote.crash = "before"
+        w.invoke("send", h)
+        r = w.invoke("reconcile", h)
+        self.assertEqual((r["status"], r["reason"]), ("absent", "unchanged_on_roblox"))
 
     def test_foreign_ids_and_old_owner(self) -> None:
         w = self.w

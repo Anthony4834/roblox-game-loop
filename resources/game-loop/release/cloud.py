@@ -521,7 +521,8 @@ def send(ctx: Ctx, intent: Hash) -> Doc:
             path = _task_path(reply["path"], t, version)
         elif op == "publish":
             version = _rid(reply["versionNumber"])
-            _require(int(version) > int(i["prior"] or 0), "stale_version")
+            # A file that is the same as the live one makes no new version. Roblox answers with the live one.
+            _require(int(version) >= int(i["prior"] or 0), "stale_version")
         elif op == "grant_use":
             resource = e["asset"]
             _require(not reply.get("errors") and sorted(map(str, reply["successAssetIds"])) == sorted(_shared(e)),
@@ -628,6 +629,9 @@ def _investigate(ctx: Ctx, digest: Hash, i: Doc) -> Doc:
             # nothing says whether it landed, and a second private copy that no game uses does no harm.
             _require(t == before, "target_drift")
             return _receipt(ctx, digest, "absent", "test_not_started" if i["op"] == "test" else "upload_unconfirmed", proof=(ctx.blob(_evidence(dict(
+                payload=i["payload"], operation=None, version=None, resource=None))),), **details)
+        if i["op"] == "publish" and t == before:
+            return _receipt(ctx, digest, "absent", "unchanged_on_roblox", proof=(ctx.blob(_evidence(dict(
                 payload=i["payload"], operation=None, version=None, resource=None))),), **details)
         if i["op"] in ("configure", "listing"):
             # These only set a value, so the value itself settles it and sending again does no harm.
