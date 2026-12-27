@@ -1,0 +1,14 @@
+# Games, their saves and run records stay on the PC. Only what is listed here is shared.
+/*
+!/.gitignore
+!/.gitattributes
+!/AGENTS.md
+!/CLAUDE.md
+!/README.md
+!/Roblox.code-workspace
+!/Setup.ps1
+!/resources/
+.runs/
+__pycache__/
+.ruff_cache/
+*.pyc

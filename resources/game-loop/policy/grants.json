@@ -1,0 +1,78 @@
+{
+  "v": 2,
+  "enabled": true,
+  "authority": {
+    "basis": "owner_instruction",
+    "recordedOn": "2026-12-20",
+    "statement": "It can end with the agent publishing the private game and drafting the release. I will play test and review the details before approving the full release, then the agent will do it.",
+    "scope": "Standing grant for private development on new loop-created games only. Only the owner can approve public release and release-time sales for one exact draft, build and verified private version."
+  },
+  "ownerType": "user",
+  "owner": "12180623231",
+  "ownerEvidence": {
+    "universe": "10787483421",
+    "root": "137099706052321",
+    "url": "https://develop.roblox.com/v1/universes/10787483421",
+    "checkedAt": "2026-12-21T04:13:57Z"
+  },
+  "targets": "new_universes_created_by_this_run_only",
+  "maxUniversesPerRun": 1,
+  "rootOnly": true,
+  "actions": [
+    "create",
+    "configure",
+    "asset",
+    "grant_use",
+    "listing",
+    "catalog_off",
+    "publish",
+    "test",
+    "declaration",
+    "audience",
+    "sale"
+  ],
+  "public": {
+    "decision": "approve_public",
+    "audience": "director_from_frozen_content",
+    "designDefault": "all_ages",
+    "maturity": "most_restrictive_truthful",
+    "channel": "codex_computer_use_signed_in_creator_hub",
+    "requireIndependentReview": true,
+    "requireVerifiedPrivate": true,
+    "ifIneligible": "block_with_reason",
+    "ownerApproval": "per_game_draft_sha256_build_sha256_private_version",
+    "hubPermission": "owner_authorized_for_approved_game_only"
+  },
+  "sales": {
+    "kinds": [
+      "pass",
+      "product"
+    ],
+    "channel": "open_cloud",
+    "createForSale": false,
+    "enable": "after_verified_public",
+    "decision": "approve_sale",
+    "price": "director_research_based",
+    "requireFakeReceipts": true,
+    "requireCompleteFreePath": false,
+    "payToWin": true,
+    "rewardedAds": true,
+    "subscriptions": true,
+    "ownerApproval": "per_game_draft_sha256_build_sha256_private_version"
+  },
+  "limits": {
+    "robuxSpend": 0,
+    "otherSpend": 0,
+    "paidBadges": false,
+    "ads": false,
+    "sponsorships": false,
+    "fees": false,
+    "identityActions": false,
+    "liveness": false,
+    "securityChallenges": false,
+    "accountChanges": false,
+    "personalAttestations": false,
+    "automatePlayer": false
+  },
+  "validUntil": null
+}

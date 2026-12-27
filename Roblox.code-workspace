@@ -1,0 +1,14 @@
+{
+  "folders": [
+    { "name": "Roblox", "path": "." }
+  ],
+  "settings": {
+    "search.exclude": {
+      "**/work/verify-v*/**": true,
+      "**/work/local-build/**": true,
+      "**/work/review*/**": true,
+      "**/work/v[0-9]*/**": true,
+      "**/outputs/**": true
+    }
+  }
+}

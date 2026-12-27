@@ -1,0 +1,46 @@
+# Games in which one number goes up or down by itself
+
+These rules come from the owner's own corrections and from footage of +1 Mog Battle and +1 Crush The Floor. They hold for every new game of this kind. A ruling of the owner about this one game outranks them. If the pitch is another kind of game, use only the rules that fit it and say which ones you left out.
+
+WHO DECIDED WHAT. In a pitch, only what is marked OWNER is fixed. REFERENCE was seen in another game and is the default. GUESS, and every detail without a mark, is an idea of whoever wrote the pitch, however firmly it is worded. Change or drop a guess whenever something simpler or funnier works better. Nobody has to be asked. Record it in one line.
+
+## The eight rules
+
+1. WALKING AND TAPPING ARE THE WHOLE GAME. The player stands somewhere, walks through something or taps anywhere. No seats, lanes to pick, aiming, timing bars, prompts to hit, extra action buttons, limits on tapping or doors that ask for something. A choice with an obvious best answer is no choice, so leave it out. Anything that adds a button, a currency, a timer or a word has to be worth more than the moment of thinking it costs.
+2. ONE NUMBER DRIVES EVERYTHING. Every way of gaining it gets every multiplier: the number that goes by itself, taps and stations. No exceptions to remember. One currency comes from one thing and buys one kind of thing. No second name, no bonus currency, no pickup that gives something the player already gets another way. Strength is the number itself, and the player can see that.
+3. SHOW IT, DO NOT EXPLAIN IT. A health bar on the thing that is hit, damage flying off it, a character who bounces off and sits there dazed, a picture with +1. Never a sentence about a number that is needed, a formula or what a menu is for. If a player has to read to understand, change the thing and not the text.
+4. SOMETHING NEW IS ALWAYS CLOSE. A bar to the next level, the next price in sight, a whole ladder of things to buy from the first minute. A shop is never empty. Aim for about 10 hours for a player who pays nothing, unless the pitch says otherwise. Plan the longest wait for anything new and keep it under about 30 minutes at the very end of the game and under 2 minutes in the first 15. Report that wait, not only the total hours.
+5. COLLECTING HAS DEPTH. Weak pets can still be a big collection: own any number, equip a few, fuse equal ones into better forms, sell the rest, many rarities with visible odds, one new pet with every new kind of place. Small in strength never means small in content.
+6. BIG MOMENTS FEEL BIG. A break, a rare egg, a critical hit, a rebirth and a new record each get their own show, and rarer means more dramatic. Several rewards are shown one after another. A tap goes on to the next one. The home base is a place worth looking at and not a flat square with signs.
+7. THE PLAYER STAYS IN CHARGE. Nothing sends them home, equips, sells, sorts or spends for them. One button goes back to base. Nothing stops them and makes them wait or try again.
+8. FUNNY IS A DUMB FACE OR A DUMB SHAPE. Everyday things used wrongly, simple and readable from far away. Not big, detailed, realistic or gross. No googly eyes on everything. What moves in real life moves in the game.
+
+## How the reference games do it
+
+- STATIONS. One area for each strength, side by side in the home base, each with a sign that shows only its multiplier and the rebirths it needs, never a name. Players stand in it, any number at once, and gain by themselves about every 0.7 seconds. This is the main multiplier. Mog Battle: 0, 1, 3, 5, 7 and 10 rebirths give x1, x2, x3, x6, x10 and x15. Crush The Floor: 0, 1, 3, 5, 7, 10, 12 and 14 give x1, x1.5, x3, x5, x7, x10, x12 and x14. Robux stations stand beside them at x15 to x1000.
+- STATION AGAINST TAP. Standing in a station is worth about ten taps a second. If both pay the same, nobody uses the station. Tapping still counts as fast as the player can tap, also inside a station.
+- WHAT A TAP IS WORTH. A ladder bought with the run's currency, about twice the gain for five times the price. A second ladder of its own kind, such as hair or auras, multiplies it, x2 up to x28 early. Have both ladders. One alone runs dry.
+- ONE GATE FOR EACH LADDER. Stations by rebirths only. Items by the run's currency only. Eggs by their own drop only. Rebirths by level only. Never two gates on one ladder.
+- REBIRTH. Every 5 levels, times 1.4, and it is called a rebirth. The bar at the top of the screen fills to the next level. The level a rebirth needs stands in its own menu, with what the player has, an arrow and what they get, and one line on what is reset.
+- THE RUN. Walk or jump into it from the base. It is over within a minute, always starts at the beginning, and a stronger player gets further. The best run ever shows while playing.
+- SHOPS. One stall and one menu for each kind of thing. Items are one long list with the gain and the price of every step, open at the step the player is on. Upgrades are few, such as critical chance, run length and more wins: one card for each kind with only its next step and the new amount.
+- SCREEN. A thin bar at the top, money, at most four small buttons at the edge. The middle and the thumbs' corners of a phone stay free. The main action is a tap anywhere and has no button.
+- FIRST MINUTES. A player of Mog Battle reached rebirth 9 in under 17 minutes and could buy something new every minute or two.
+
+## Words
+
+Use the words these games use: rebirth, level, wins, pets, eggs, equip, luck, x2. Invent no name for a system. One thing has one name everywhere. A currency for eggs is named after eggs. Buttons have one or two words.
+
+## Look
+
+One smooth moulded piece with soft held edges, printed colours and its own shade. Never balls, tubes and blocks stuck together. It must be readable at the size of a menu picture, good from behind, and look like it belongs beside its neighbours. A finished small set beats many plain ones.
+
+## Before a part is called designed
+
+- Compare what one minute gives by waiting, by tapping, in a station and by both at once, for a new and a late player. A station must clearly win.
+- Work out the hours to the end and the longest wait for something new for a player who pays nothing, one who never uses pets and one who buys the strongest offer.
+- Name the most boring minute and what you took out of the game.
+
+## The owner's accounts
+
+The game's owner, and in Shaw4834's games (12180623231) also ShawTestAccount (12196531822), get CHEATS in SETTINGS, checked on the server and shown to nobody else: reset all progress, jump to a few points of the game, and switch between versions of the main loop while there is more than one. They never enter a public leaderboard.

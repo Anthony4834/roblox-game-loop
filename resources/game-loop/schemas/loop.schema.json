@@ -1,0 +1,5741 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:roblox:game-loop:pitch-v1.2",
+  "$ref": "#/$defs/Event",
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$"
+    },
+    "Hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "RemoteId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,19}$"
+    },
+    "Time": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "Text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 65536
+    },
+    "Path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 480,
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_. /-]*$"
+    },
+    "Url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "Nat": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "Pos": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "Num": {
+      "type": "number"
+    },
+    "Flag": {
+      "type": "boolean"
+    },
+    "Score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4
+    },
+    "V3": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "Verdict": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "fail",
+        "unknown"
+      ]
+    },
+    "Role": {
+      "type": "string",
+      "enum": [
+        "director",
+        "research",
+        "design",
+        "builder",
+        "mechanical",
+        "art",
+        "sound",
+        "copy",
+        "play",
+        "qa",
+        "listen",
+        "judge",
+        "probe",
+        "supervisor",
+        "runner",
+        "publisher"
+      ]
+    },
+    "Phase": {
+      "type": "string",
+      "enum": [
+        "PREFLIGHT",
+        "RESEARCH",
+        "CONCEPT",
+        "SELECT",
+        "SEGMENT",
+        "RC",
+        "PRIVATE_CHECK",
+        "PUBLIC_CHECK",
+        "PUBLIC_WRITE",
+        "WAIT",
+        "RECONCILE",
+        "AWAITING_APPROVAL",
+        "RELEASED_PUBLIC",
+        "BLOCKED",
+        "BUDGET_EXHAUSTED",
+        "CANCELLED"
+      ]
+    },
+    "Step": {
+      "type": "string",
+      "enum": [
+        "SPEC",
+        "MAKE",
+        "STAGE",
+        "BUILD",
+        "PLAY",
+        "JUDGE",
+        "REGRESS",
+        "PRIVATE"
+      ]
+    },
+    "Milestone": {
+      "type": "string",
+      "enum": [
+        "concept",
+        "segment",
+        "rc"
+      ]
+    },
+    "Disposition": {
+      "type": "string",
+      "enum": [
+        "none",
+        "pending",
+        "unknown",
+        "deployed_unverified",
+        "failed",
+        "verified_private",
+        "verified_public"
+      ]
+    },
+    "Cursor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "milestone",
+        "segment",
+        "step"
+      ],
+      "properties": {
+        "phase": {
+          "$ref": "#/$defs/Phase"
+        },
+        "milestone": {
+          "$ref": "#/$defs/Milestone"
+        },
+        "segment": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "step": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Step"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wallSec",
+        "astra",
+        "opus",
+        "concurrentJobs",
+        "toolsPerJob",
+        "jobSec",
+        "repairs",
+        "replans",
+        "readRetries",
+        "storageMiB",
+        "reserveSec",
+        "reserveAstra",
+        "reserveOpus"
+      ],
+      "properties": {
+        "wallSec": {
+          "$ref": "#/$defs/Pos"
+        },
+        "astra": {
+          "$ref": "#/$defs/Pos"
+        },
+        "opus": {
+          "$ref": "#/$defs/Nat"
+        },
+        "concurrentJobs": {
+          "type": "integer",
+          "const": 1
+        },
+        "toolsPerJob": {
+          "$ref": "#/$defs/Pos"
+        },
+        "jobSec": {
+          "$ref": "#/$defs/Pos"
+        },
+        "repairs": {
+          "$ref": "#/$defs/Nat"
+        },
+        "replans": {
+          "$ref": "#/$defs/Nat"
+        },
+        "readRetries": {
+          "$ref": "#/$defs/Nat"
+        },
+        "storageMiB": {
+          "$ref": "#/$defs/Pos"
+        },
+        "reserveSec": {
+          "$ref": "#/$defs/Nat"
+        },
+        "reserveAstra": {
+          "$ref": "#/$defs/Nat"
+        },
+        "reserveOpus": {
+          "$ref": "#/$defs/Nat"
+        }
+      }
+    },
+    "Spend": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "elapsedSec",
+        "astra",
+        "opus",
+        "tools",
+        "storageMiB"
+      ],
+      "properties": {
+        "elapsedSec": {
+          "$ref": "#/$defs/Nat"
+        },
+        "astra": {
+          "$ref": "#/$defs/Nat"
+        },
+        "opus": {
+          "$ref": "#/$defs/Nat"
+        },
+        "tools": {
+          "$ref": "#/$defs/Nat"
+        },
+        "storageMiB": {
+          "$ref": "#/$defs/Nat"
+        }
+      }
+    },
+    "Policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "enabled",
+        "authority",
+        "ownerType",
+        "owner",
+        "ownerEvidence",
+        "targets",
+        "maxUniversesPerRun",
+        "rootOnly",
+        "actions",
+        "public",
+        "sales",
+        "limits",
+        "validUntil"
+      ],
+      "properties": {
+        "v": {
+          "$ref": "#/$defs/Version"
+        },
+        "enabled": {
+          "$ref": "#/$defs/Flag"
+        },
+        "authority": {
+          "$ref": "#/$defs/Authority"
+        },
+        "ownerType": {
+          "type": "string",
+          "const": "user"
+        },
+        "owner": {
+          "$ref": "#/$defs/RemoteId"
+        },
+        "ownerEvidence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OwnerEvidence"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "targets": {
+          "type": "string",
+          "const": "new_universes_created_by_this_run_only"
+        },
+        "maxUniversesPerRun": {
+          "type": "integer",
+          "const": 1
+        },
+        "rootOnly": {
+          "type": "boolean",
+          "const": true
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Op"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "public": {
+          "$ref": "#/$defs/PublicGrant"
+        },
+        "sales": {
+          "$ref": "#/$defs/SalesGrant"
+        },
+        "limits": {
+          "$ref": "#/$defs/Prohibitions"
+        },
+        "validUntil": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "game",
+        "pitch",
+        "start",
+        "deadline",
+        "policy",
+        "harness",
+        "rules",
+        "limits"
+      ],
+      "properties": {
+        "game": {
+          "$ref": "#/$defs/Id"
+        },
+        "pitch": {
+          "$ref": "#/$defs/Text"
+        },
+        "start": {
+          "$ref": "#/$defs/Time"
+        },
+        "deadline": {
+          "$ref": "#/$defs/Time"
+        },
+        "policy": {
+          "$ref": "#/$defs/Hash"
+        },
+        "harness": {
+          "$ref": "#/$defs/Hash"
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Hash"
+          }
+        },
+        "limits": {
+          "$ref": "#/$defs/Limits"
+        }
+      }
+    },
+    "Capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "gate",
+        "result",
+        "version",
+        "evidence",
+        "note"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "gate": {
+          "$ref": "#/$defs/Id"
+        },
+        "result": {
+          "$ref": "#/$defs/Verdict"
+        },
+        "version": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Hash"
+          }
+        },
+        "note": {
+          "$ref": "#/$defs/Text"
+        }
+      }
+    },
+    "Preflight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host",
+        "environment",
+        "capabilities"
+      ],
+      "properties": {
+        "host": {
+          "$ref": "#/$defs/Id"
+        },
+        "environment": {
+          "$ref": "#/$defs/Hash"
+        },
+        "capabilities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Capability"
+          }
+        }
+      }
+    },
+    "Probe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trial",
+        "answers",
+        "unavailable"
+      ],
+      "properties": {
+        "trial": {
+          "$ref": "#/$defs/Id"
+        },
+        "answers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Text"
+          },
+          "minItems": 0
+        },
+        "unavailable": {
+          "$ref": "#/$defs/Flag"
+        }
+      }
+    },
+    "Task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "role",
+        "objective",
+        "instructions",
+        "depends",
+        "write",
+        "tools",
+        "forbidden",
+        "expect"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "role": {
+          "$ref": "#/$defs/Role"
+        },
+        "objective": {
+          "$ref": "#/$defs/Text"
+        },
+        "instructions": {
+          "$ref": "#/$defs/Text"
+        },
+        "depends": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "write": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Path"
+          }
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "forbidden": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "expect": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        }
+      }
+    },
+    "Job": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "task",
+        "cursor",
+        "attempt",
+        "base",
+        "spec",
+        "build",
+        "packet",
+        "prompt",
+        "schema",
+        "model",
+        "effort",
+        "sandbox",
+        "deadline",
+        "tools",
+        "output"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "task": {
+          "$ref": "#/$defs/Task"
+        },
+        "cursor": {
+          "$ref": "#/$defs/Cursor"
+        },
+        "attempt": {
+          "$ref": "#/$defs/Pos"
+        },
+        "base": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "spec": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "build": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "packet": {
+          "$ref": "#/$defs/Hash"
+        },
+        "prompt": {
+          "$ref": "#/$defs/Hash"
+        },
+        "schema": {
+          "$ref": "#/$defs/Hash"
+        },
+        "model": {
+          "type": "string",
+          "enum": [
+            "gpt-6.3-astra",
+            "claude-opus-5-6",
+            "none"
+          ]
+        },
+        "effort": {
+          "type": "string",
+          "enum": [
+            "high",
+            "xhigh",
+            "none"
+          ]
+        },
+        "sandbox": {
+          "type": "string",
+          "enum": [
+            "R",
+            "W",
+            "P",
+            "T"
+          ]
+        },
+        "deadline": {
+          "$ref": "#/$defs/Time"
+        },
+        "tools": {
+          "$ref": "#/$defs/Nat"
+        },
+        "output": {
+          "type": "string",
+          "enum": [
+            "Plan",
+            "Spec",
+            "Catalog",
+            "Dossier",
+            "Decision",
+            "Research",
+            "Patch",
+            "Art",
+            "Sound",
+            "Play",
+            "Review",
+            "Probe",
+            "none"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "task": {
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "director",
+                      "design",
+                      "builder",
+                      "mechanical"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "gpt-6.3-astra",
+                  "claude-opus-5-6"
+                ]
+              },
+              "effort": {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "xhigh"
+                ]
+              },
+              "sandbox": {
+                "type": "string",
+                "enum": [
+                  "R",
+                  "W"
+                ]
+              },
+              "output": {
+                "type": "string",
+                "enum": [
+                  "Plan",
+                  "Spec",
+                  "Catalog",
+                  "Dossier",
+                  "Decision",
+                  "Patch"
+                ]
+              }
+            }
+          },
+          "else": {
+            "if": {
+              "properties": {
+                "task": {
+                  "properties": {
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "supervisor",
+                        "runner",
+                        "publisher"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "model": {
+                  "type": "string",
+                  "const": "none"
+                },
+                "effort": {
+                  "type": "string",
+                  "const": "none"
+                },
+                "sandbox": {
+                  "type": "string",
+                  "const": "T"
+                },
+                "output": {
+                  "type": "string",
+                  "const": "none"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "model": {
+                  "type": "string",
+                  "enum": [
+                    "gpt-6.3-astra",
+                    "claude-opus-5-6"
+                  ]
+                },
+                "effort": {
+                  "type": "string",
+                  "enum": [
+                    "high",
+                    "xhigh"
+                  ]
+                },
+                "sandbox": {
+                  "type": "string",
+                  "enum": [
+                    "R",
+                    "W",
+                    "P"
+                  ]
+                },
+                "output": {
+                  "not": {
+                    "type": "string",
+                    "const": "none"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "job",
+        "model",
+        "effort",
+        "cli",
+        "config",
+        "verified",
+        "exit",
+        "usedTools",
+        "elapsedMs",
+        "note",
+        "attestation"
+      ],
+      "properties": {
+        "job": {
+          "$ref": "#/$defs/Id"
+        },
+        "model": {
+          "$ref": "#/$defs/Id"
+        },
+        "effort": {
+          "$ref": "#/$defs/Id"
+        },
+        "cli": {
+          "$ref": "#/$defs/Text"
+        },
+        "config": {
+          "$ref": "#/$defs/Hash"
+        },
+        "verified": {
+          "$ref": "#/$defs/Flag"
+        },
+        "exit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Int"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "usedTools": {
+          "$ref": "#/$defs/Nat"
+        },
+        "elapsedMs": {
+          "$ref": "#/$defs/Nat"
+        },
+        "note": {
+          "$ref": "#/$defs/Text"
+        },
+        "attestation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "File": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha",
+        "bytes",
+        "media"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/Path"
+        },
+        "sha": {
+          "$ref": "#/$defs/Hash"
+        },
+        "bytes": {
+          "$ref": "#/$defs/Nat"
+        },
+        "media": {
+          "$ref": "#/$defs/Text"
+        }
+      }
+    },
+    "Manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "files"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "packet",
+            "source",
+            "archive",
+            "suite",
+            "listing",
+            "rules",
+            "evidence",
+            "change"
+          ]
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/File"
+          }
+        }
+      }
+    },
+    "Result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "job",
+        "role",
+        "route",
+        "kind",
+        "data",
+        "files"
+      ],
+      "properties": {
+        "job": {
+          "$ref": "#/$defs/Id"
+        },
+        "role": {
+          "$ref": "#/$defs/Role"
+        },
+        "route": {
+          "$ref": "#/$defs/Hash"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "Plan",
+            "Spec",
+            "Catalog",
+            "Dossier",
+            "Decision",
+            "Research",
+            "Patch",
+            "Art",
+            "Sound",
+            "Play",
+            "Review",
+            "Probe"
+          ]
+        },
+        "data": {
+          "$ref": "#/$defs/Hash"
+        },
+        "files": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "method",
+        "source",
+        "atMs",
+        "fact",
+        "confidence",
+        "evidence",
+        "url",
+        "checkedAt"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "studio_reference",
+            "human_record",
+            "footage",
+            "listing",
+            "talk",
+            "wiki",
+            "original_probe",
+            "inference",
+            "unavailable"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/Text"
+        },
+        "atMs": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Nat"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fact": {
+          "$ref": "#/$defs/Text"
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Hash"
+          }
+        },
+        "url": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Url"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "checkedAt": {
+          "$ref": "#/$defs/Time"
+        }
+      }
+    },
+    "Offer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item",
+        "trigger",
+        "atMs",
+        "price",
+        "currency",
+        "benefit",
+        "duration",
+        "repeatable",
+        "dismiss",
+        "freePath",
+        "minutesEstimate",
+        "assumptions",
+        "pressure",
+        "observation"
+      ],
+      "properties": {
+        "item": {
+          "$ref": "#/$defs/Text"
+        },
+        "trigger": {
+          "$ref": "#/$defs/Text"
+        },
+        "atMs": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Nat"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "price": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Num"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "benefit": {
+          "$ref": "#/$defs/Text"
+        },
+        "duration": {
+          "$ref": "#/$defs/Text"
+        },
+        "repeatable": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Flag"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dismiss": {
+          "$ref": "#/$defs/Text"
+        },
+        "freePath": {
+          "$ref": "#/$defs/Text"
+        },
+        "minutesEstimate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Num"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "assumptions": {
+          "$ref": "#/$defs/Text"
+        },
+        "pressure": {
+          "$ref": "#/$defs/Text"
+        },
+        "observation": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "Experiment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "observation",
+        "hypothesis",
+        "alternative",
+        "risk",
+        "factor",
+        "control",
+        "rejectIf",
+        "played"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "observation": {
+          "$ref": "#/$defs/Id"
+        },
+        "hypothesis": {
+          "$ref": "#/$defs/Text"
+        },
+        "alternative": {
+          "$ref": "#/$defs/Text"
+        },
+        "risk": {
+          "$ref": "#/$defs/Text"
+        },
+        "factor": {
+          "$ref": "#/$defs/Text"
+        },
+        "control": {
+          "$ref": "#/$defs/Text"
+        },
+        "rejectIf": {
+          "$ref": "#/$defs/Text"
+        },
+        "played": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "url",
+        "date",
+        "selection",
+        "rights",
+        "access",
+        "platform",
+        "version",
+        "start",
+        "loop",
+        "repeat",
+        "leave",
+        "observations",
+        "offers",
+        "tests"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "$ref": "#/$defs/Text"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Url"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "date": {
+          "$ref": "#/$defs/Time"
+        },
+        "selection": {
+          "$ref": "#/$defs/Text"
+        },
+        "rights": {
+          "$ref": "#/$defs/Text"
+        },
+        "access": {
+          "$ref": "#/$defs/Text"
+        },
+        "platform": {
+          "$ref": "#/$defs/Text"
+        },
+        "version": {
+          "$ref": "#/$defs/Text"
+        },
+        "start": {
+          "$ref": "#/$defs/Text"
+        },
+        "loop": {
+          "$ref": "#/$defs/Text"
+        },
+        "repeat": {
+          "$ref": "#/$defs/Text"
+        },
+        "leave": {
+          "$ref": "#/$defs/Text"
+        },
+        "observations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Observation"
+          }
+        },
+        "offers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Offer"
+          }
+        },
+        "tests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Experiment"
+          }
+        }
+      }
+    },
+    "Research": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sample",
+        "contradictions",
+        "avoided",
+        "gaps",
+        "recommendation"
+      ],
+      "properties": {
+        "sample": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Reference"
+          }
+        },
+        "contradictions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "avoided": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "recommendation": {
+          "$ref": "#/$defs/Text"
+        }
+      }
+    },
+    "Segment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "required",
+        "outcome",
+        "depends",
+        "risk",
+        "costCalls",
+        "costSec"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "required": {
+          "$ref": "#/$defs/Flag"
+        },
+        "outcome": {
+          "$ref": "#/$defs/Text"
+        },
+        "depends": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "risk": {
+          "$ref": "#/$defs/Text"
+        },
+        "costCalls": {
+          "$ref": "#/$defs/Pos"
+        },
+        "costSec": {
+          "$ref": "#/$defs/Pos"
+        }
+      }
+    },
+    "Economy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "currency",
+        "unit",
+        "start",
+        "sources",
+        "sinks",
+        "overflow",
+        "prices",
+        "invariant",
+        "pacing"
+      ],
+      "properties": {
+        "currency": {
+          "$ref": "#/$defs/Id"
+        },
+        "unit": {
+          "$ref": "#/$defs/Text"
+        },
+        "start": {
+          "$ref": "#/$defs/Num"
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "sinks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "overflow": {
+          "$ref": "#/$defs/Text"
+        },
+        "prices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "invariant": {
+          "$ref": "#/$defs/Text"
+        },
+        "pacing": {
+          "$ref": "#/$defs/Text"
+        }
+      }
+    },
+    "Listing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "description",
+        "icon",
+        "thumbnails",
+        "alt",
+        "promise"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/Text"
+        },
+        "description": {
+          "$ref": "#/$defs/Text"
+        },
+        "icon": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "thumbnails": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Hash"
+          }
+        },
+        "alt": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "promise": {
+          "$ref": "#/$defs/Text"
+        }
+      }
+    },
+    "Plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "pitch",
+        "previous",
+        "assumptions",
+        "research",
+        "audience",
+        "devices",
+        "pillars",
+        "nonGoals",
+        "feel",
+        "core",
+        "meta",
+        "ftue",
+        "recovery",
+        "free",
+        "economy",
+        "monetization",
+        "accessibility",
+        "art",
+        "music",
+        "safety",
+        "saves",
+        "listing",
+        "segments",
+        "risks",
+        "kill"
+      ],
+      "properties": {
+        "revision": {
+          "$ref": "#/$defs/Pos"
+        },
+        "pitch": {
+          "$ref": "#/$defs/Hash"
+        },
+        "previous": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "research": {
+          "$ref": "#/$defs/Hash"
+        },
+        "audience": {
+          "$ref": "#/$defs/Text"
+        },
+        "devices": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "pillars": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "nonGoals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "feel": {
+          "$ref": "#/$defs/Text"
+        },
+        "core": {
+          "$ref": "#/$defs/Text"
+        },
+        "meta": {
+          "$ref": "#/$defs/Text"
+        },
+        "ftue": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "recovery": {
+          "$ref": "#/$defs/Text"
+        },
+        "free": {
+          "$ref": "#/$defs/Text"
+        },
+        "economy": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Economy"
+          }
+        },
+        "monetization": {
+          "$ref": "#/$defs/Text"
+        },
+        "accessibility": {
+          "$ref": "#/$defs/Text"
+        },
+        "art": {
+          "$ref": "#/$defs/Text"
+        },
+        "music": {
+          "$ref": "#/$defs/Text"
+        },
+        "safety": {
+          "$ref": "#/$defs/Text"
+        },
+        "saves": {
+          "$ref": "#/$defs/Text"
+        },
+        "listing": {
+          "$ref": "#/$defs/Listing"
+        },
+        "segments": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Segment"
+          }
+        },
+        "risks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Risk"
+          }
+        },
+        "kill": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        }
+      }
+    },
+    "Profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "environment",
+        "device",
+        "resolution",
+        "graphics",
+        "network",
+        "input",
+        "save",
+        "route",
+        "clients",
+        "seeds",
+        "repetitions"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "environment": {
+          "$ref": "#/$defs/Text"
+        },
+        "device": {
+          "$ref": "#/$defs/Text"
+        },
+        "resolution": {
+          "$ref": "#/$defs/Text"
+        },
+        "graphics": {
+          "$ref": "#/$defs/Text"
+        },
+        "network": {
+          "$ref": "#/$defs/Text"
+        },
+        "input": {
+          "$ref": "#/$defs/Text"
+        },
+        "save": {
+          "$ref": "#/$defs/Text"
+        },
+        "route": {
+          "$ref": "#/$defs/Text"
+        },
+        "clients": {
+          "$ref": "#/$defs/Pos"
+        },
+        "seeds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Nat"
+          }
+        },
+        "repetitions": {
+          "$ref": "#/$defs/Pos"
+        }
+      }
+    },
+    "Rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metric",
+        "op",
+        "value",
+        "unit",
+        "clock"
+      ],
+      "properties": {
+        "metric": {
+          "$ref": "#/$defs/Id"
+        },
+        "op": {
+          "type": "string",
+          "enum": [
+            "lt",
+            "le",
+            "eq",
+            "ge",
+            "gt"
+          ]
+        },
+        "value": {
+          "$ref": "#/$defs/Num"
+        },
+        "unit": {
+          "$ref": "#/$defs/Text"
+        },
+        "clock": {
+          "$ref": "#/$defs/Text"
+        }
+      }
+    },
+    "Criterion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "gate",
+        "required",
+        "owner",
+        "setup",
+        "action",
+        "expected",
+        "falsifier",
+        "evidence",
+        "profiles",
+        "repeats",
+        "rules"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "gate": {
+          "$ref": "#/$defs/Id"
+        },
+        "required": {
+          "$ref": "#/$defs/Flag"
+        },
+        "owner": {
+          "$ref": "#/$defs/Role"
+        },
+        "setup": {
+          "$ref": "#/$defs/Text"
+        },
+        "action": {
+          "$ref": "#/$defs/Text"
+        },
+        "expected": {
+          "$ref": "#/$defs/Text"
+        },
+        "falsifier": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "profiles": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "repeats": {
+          "$ref": "#/$defs/Pos"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Rule"
+          }
+        }
+      }
+    },
+    "Spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "plan",
+        "previous",
+        "base",
+        "outcome",
+        "exclusions",
+        "invariants",
+        "impacts",
+        "profiles",
+        "criteria",
+        "tasks",
+        "suites",
+        "changeReason"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "revision": {
+          "$ref": "#/$defs/Pos"
+        },
+        "plan": {
+          "$ref": "#/$defs/Hash"
+        },
+        "previous": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "base": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outcome": {
+          "$ref": "#/$defs/Text"
+        },
+        "exclusions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "invariants": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "impacts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "profiles": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Profile"
+          }
+        },
+        "criteria": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Criterion"
+          }
+        },
+        "tasks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Task"
+          }
+        },
+        "suites": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Hash"
+          }
+        },
+        "changeReason": {
+          "$ref": "#/$defs/Text"
+        }
+      }
+    },
+    "Patch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task",
+        "base",
+        "edits",
+        "unresolved"
+      ],
+      "properties": {
+        "task": {
+          "$ref": "#/$defs/Id"
+        },
+        "base": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "edits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Edit"
+          }
+        },
+        "unresolved": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        }
+      }
+    },
+    "Edit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "action",
+        "before",
+        "content"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/Path"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "create",
+            "replace",
+            "delete"
+          ]
+        },
+        "before": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "content": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "parent",
+        "start",
+        "end",
+        "dimensions",
+        "colour",
+        "contact"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/Id"
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "start": {
+          "$ref": "#/$defs/V3"
+        },
+        "end": {
+          "$ref": "#/$defs/V3"
+        },
+        "dimensions": {
+          "$ref": "#/$defs/V3"
+        },
+        "colour": {
+          "$ref": "#/$defs/Text"
+        },
+        "contact": {
+          "$ref": "#/$defs/Text"
+        }
+      }
+    },
+    "Parts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit",
+        "studsPerUnit",
+        "axis",
+        "pieces"
+      ],
+      "properties": {
+        "unit": {
+          "$ref": "#/$defs/Text"
+        },
+        "studsPerUnit": {
+          "$ref": "#/$defs/Num"
+        },
+        "axis": {
+          "$ref": "#/$defs/Text"
+        },
+        "pieces": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Part"
+          }
+        }
+      }
+    },
+    "Joint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "parent",
+        "child",
+        "position",
+        "axis",
+        "limits"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "parent": {
+          "$ref": "#/$defs/Id"
+        },
+        "child": {
+          "$ref": "#/$defs/Id"
+        },
+        "position": {
+          "$ref": "#/$defs/V3"
+        },
+        "axis": {
+          "$ref": "#/$defs/V3"
+        },
+        "limits": {
+          "$ref": "#/$defs/V3"
+        }
+      }
+    },
+    "Joints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit",
+        "pose",
+        "joints"
+      ],
+      "properties": {
+        "unit": {
+          "$ref": "#/$defs/Text"
+        },
+        "pose": {
+          "$ref": "#/$defs/Text"
+        },
+        "joints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Joint"
+          }
+        }
+      }
+    },
+    "Art": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset",
+        "parts",
+        "joints",
+        "editable",
+        "script",
+        "export",
+        "materials",
+        "triangles",
+        "copies",
+        "views",
+        "deviations",
+        "contacts"
+      ],
+      "properties": {
+        "asset": {
+          "$ref": "#/$defs/Id"
+        },
+        "parts": {
+          "$ref": "#/$defs/Path"
+        },
+        "joints": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Path"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "editable": {
+          "$ref": "#/$defs/Path"
+        },
+        "script": {
+          "$ref": "#/$defs/Path"
+        },
+        "export": {
+          "$ref": "#/$defs/Path"
+        },
+        "materials": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "triangles": {
+          "$ref": "#/$defs/Nat"
+        },
+        "copies": {
+          "$ref": "#/$defs/Pos"
+        },
+        "views": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Path"
+          }
+        },
+        "deviations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "contacts": {
+          "$ref": "#/$defs/Text"
+        }
+      }
+    },
+    "Credit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sound_id",
+        "library",
+        "instrument",
+        "name",
+        "bytes",
+        "note",
+        "creator",
+        "license",
+        "license_url",
+        "blob_sha1",
+        "source",
+        "collection",
+        "original",
+        "duration",
+        "rate",
+        "channels",
+        "format",
+        "encoding",
+        "sha256"
+      ],
+      "properties": {
+        "sound_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "library": {
+          "type": "string",
+          "enum": [
+            "versilian",
+            "orchestra",
+            "kenney"
+          ]
+        },
+        "instrument": {
+          "$ref": "#/$defs/Text"
+        },
+        "name": {
+          "$ref": "#/$defs/Text"
+        },
+        "bytes": {
+          "$ref": "#/$defs/Nat"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "creator": {
+          "$ref": "#/$defs/Text"
+        },
+        "license": {
+          "$ref": "#/$defs/Text"
+        },
+        "license_url": {
+          "$ref": "#/$defs/Url"
+        },
+        "blob_sha1": {
+          "$ref": "#/$defs/Text"
+        },
+        "source": {
+          "$ref": "#/$defs/Url"
+        },
+        "collection": {
+          "$ref": "#/$defs/Url"
+        },
+        "original": {
+          "$ref": "#/$defs/Url"
+        },
+        "duration": {
+          "$ref": "#/$defs/Num"
+        },
+        "rate": {
+          "$ref": "#/$defs/Pos"
+        },
+        "channels": {
+          "$ref": "#/$defs/Pos"
+        },
+        "format": {
+          "$ref": "#/$defs/Text"
+        },
+        "encoding": {
+          "$ref": "#/$defs/Text"
+        },
+        "sha256": {
+          "$ref": "#/$defs/Hash"
+        }
+      }
+    },
+    "Cue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "role",
+        "trigger",
+        "priority",
+        "delayMs",
+        "cooldownMs",
+        "gain",
+        "voices",
+        "loopStart",
+        "loopEnd",
+        "envelope",
+        "spatial",
+        "variation",
+        "interrupt",
+        "credits",
+        "master",
+        "encoded"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "role": {
+          "$ref": "#/$defs/Text"
+        },
+        "trigger": {
+          "$ref": "#/$defs/Text"
+        },
+        "priority": {
+          "$ref": "#/$defs/Nat"
+        },
+        "delayMs": {
+          "$ref": "#/$defs/Nat"
+        },
+        "cooldownMs": {
+          "$ref": "#/$defs/Nat"
+        },
+        "gain": {
+          "$ref": "#/$defs/Num"
+        },
+        "voices": {
+          "$ref": "#/$defs/Pos"
+        },
+        "loopStart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Nat"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "loopEnd": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Nat"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "envelope": {
+          "$ref": "#/$defs/Text"
+        },
+        "spatial": {
+          "$ref": "#/$defs/Text"
+        },
+        "variation": {
+          "$ref": "#/$defs/Text"
+        },
+        "interrupt": {
+          "$ref": "#/$defs/Text"
+        },
+        "credits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Path"
+          }
+        },
+        "master": {
+          "$ref": "#/$defs/Path"
+        },
+        "encoded": {
+          "$ref": "#/$defs/Path"
+        }
+      }
+    },
+    "Sound": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "direction",
+        "score",
+        "cues",
+        "mixer",
+        "events",
+        "renders",
+        "exceptions"
+      ],
+      "properties": {
+        "direction": {
+          "$ref": "#/$defs/Text"
+        },
+        "score": {
+          "$ref": "#/$defs/Path"
+        },
+        "cues": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Cue"
+          }
+        },
+        "mixer": {
+          "$ref": "#/$defs/Path"
+        },
+        "events": {
+          "$ref": "#/$defs/Hash"
+        },
+        "renders": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Path"
+          }
+        },
+        "exceptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        }
+      }
+    },
+    "Asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "input",
+        "rights",
+        "receipt",
+        "hosted",
+        "children",
+        "use"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "type": {
+          "$ref": "#/$defs/Text"
+        },
+        "input": {
+          "$ref": "#/$defs/Hash"
+        },
+        "rights": {
+          "$ref": "#/$defs/Hash"
+        },
+        "receipt": {
+          "$ref": "#/$defs/Hash"
+        },
+        "hosted": {
+          "$ref": "#/$defs/RemoteId"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RemoteId"
+          }
+        },
+        "use": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "spec",
+        "suite",
+        "tools",
+        "assets",
+        "clean",
+        "archive",
+        "catalog"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/Hash"
+        },
+        "spec": {
+          "$ref": "#/$defs/Hash"
+        },
+        "suite": {
+          "$ref": "#/$defs/Hash"
+        },
+        "tools": {
+          "$ref": "#/$defs/Hash"
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Asset"
+          }
+        },
+        "clean": {
+          "$ref": "#/$defs/File"
+        },
+        "archive": {
+          "$ref": "#/$defs/Hash"
+        },
+        "catalog": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "value",
+        "unit",
+        "phase",
+        "n"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/Id"
+        },
+        "value": {
+          "$ref": "#/$defs/Num"
+        },
+        "unit": {
+          "$ref": "#/$defs/Text"
+        },
+        "phase": {
+          "$ref": "#/$defs/Id"
+        },
+        "n": {
+          "$ref": "#/$defs/Pos"
+        }
+      }
+    },
+    "Anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "atMs",
+        "locator"
+      ],
+      "properties": {
+        "file": {
+          "$ref": "#/$defs/Hash"
+        },
+        "atMs": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Nat"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "locator": {
+          "$ref": "#/$defs/Text"
+        }
+      }
+    },
+    "Check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "build",
+        "profile",
+        "seed",
+        "runId",
+        "expected",
+        "observed",
+        "result",
+        "metrics",
+        "anchors",
+        "reason"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "build": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "profile": {
+          "$ref": "#/$defs/Id"
+        },
+        "seed": {
+          "$ref": "#/$defs/Nat"
+        },
+        "runId": {
+          "$ref": "#/$defs/Id"
+        },
+        "expected": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "observed": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "result": {
+          "$ref": "#/$defs/Verdict"
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Metric"
+          }
+        },
+        "anchors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Anchor"
+          }
+        },
+        "reason": {
+          "$ref": "#/$defs/Text"
+        }
+      }
+    },
+    "Capture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trial",
+        "build",
+        "derivative",
+        "client",
+        "profile",
+        "environment",
+        "method",
+        "video",
+        "audio",
+        "pts",
+        "trace",
+        "driftMs",
+        "drops",
+        "verified",
+        "delta",
+        "pid",
+        "start"
+      ],
+      "properties": {
+        "trial": {
+          "$ref": "#/$defs/Id"
+        },
+        "build": {
+          "$ref": "#/$defs/Hash"
+        },
+        "derivative": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "client": {
+          "$ref": "#/$defs/Id"
+        },
+        "profile": {
+          "$ref": "#/$defs/Id"
+        },
+        "environment": {
+          "$ref": "#/$defs/Hash"
+        },
+        "method": {
+          "$ref": "#/$defs/Text"
+        },
+        "video": {
+          "$ref": "#/$defs/File"
+        },
+        "audio": {
+          "$ref": "#/$defs/File"
+        },
+        "pts": {
+          "$ref": "#/$defs/File"
+        },
+        "trace": {
+          "$ref": "#/$defs/File"
+        },
+        "driftMs": {
+          "$ref": "#/$defs/Num"
+        },
+        "drops": {
+          "$ref": "#/$defs/Nat"
+        },
+        "verified": {
+          "$ref": "#/$defs/Flag"
+        },
+        "delta": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pid": {
+          "$ref": "#/$defs/Pos"
+        },
+        "start": {
+          "$ref": "#/$defs/Time"
+        }
+      }
+    },
+    "Finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "criterion",
+        "result",
+        "observed",
+        "counterexample",
+        "metrics",
+        "anchors"
+      ],
+      "properties": {
+        "criterion": {
+          "$ref": "#/$defs/Id"
+        },
+        "result": {
+          "$ref": "#/$defs/Verdict"
+        },
+        "observed": {
+          "$ref": "#/$defs/Text"
+        },
+        "counterexample": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Metric"
+          }
+        },
+        "anchors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Anchor"
+          }
+        }
+      }
+    },
+    "Issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "criterion",
+        "severity",
+        "expected",
+        "actual",
+        "repro",
+        "evidence",
+        "owner",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "criterion": {
+          "$ref": "#/$defs/Id"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "critical",
+            "major",
+            "minor"
+          ]
+        },
+        "expected": {
+          "$ref": "#/$defs/Text"
+        },
+        "actual": {
+          "$ref": "#/$defs/Text"
+        },
+        "repro": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Anchor"
+          }
+        },
+        "owner": {
+          "$ref": "#/$defs/Role"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "open",
+            "retest",
+            "closed",
+            "deferred"
+          ]
+        }
+      }
+    },
+    "Action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wallMs",
+        "gameMs",
+        "waitMs",
+        "input",
+        "expected",
+        "observed",
+        "anchor"
+      ],
+      "properties": {
+        "wallMs": {
+          "$ref": "#/$defs/Nat"
+        },
+        "gameMs": {
+          "$ref": "#/$defs/Nat"
+        },
+        "waitMs": {
+          "$ref": "#/$defs/Nat"
+        },
+        "input": {
+          "$ref": "#/$defs/Text"
+        },
+        "expected": {
+          "$ref": "#/$defs/Text"
+        },
+        "observed": {
+          "$ref": "#/$defs/Text"
+        },
+        "anchor": {
+          "$ref": "#/$defs/Anchor"
+        }
+      }
+    },
+    "Play": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trial",
+        "build",
+        "spec",
+        "persona",
+        "profile",
+        "seed",
+        "mode",
+        "startingState",
+        "controls",
+        "goal",
+        "help",
+        "capture",
+        "actions",
+        "firstInputMs",
+        "firstActionMs",
+        "payoffMs",
+        "choiceMs",
+        "longestStallMs",
+        "repeated",
+        "motive",
+        "quit",
+        "recovery",
+        "change",
+        "findings",
+        "smooth",
+        "engaging",
+        "verdict",
+        "issues",
+        "gaps"
+      ],
+      "properties": {
+        "trial": {
+          "$ref": "#/$defs/Id"
+        },
+        "build": {
+          "$ref": "#/$defs/Hash"
+        },
+        "spec": {
+          "$ref": "#/$defs/Hash"
+        },
+        "persona": {
+          "$ref": "#/$defs/Persona"
+        },
+        "profile": {
+          "$ref": "#/$defs/Id"
+        },
+        "seed": {
+          "$ref": "#/$defs/Nat"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "studio_mcp",
+            "studio_bridge"
+          ]
+        },
+        "startingState": {
+          "$ref": "#/$defs/Text"
+        },
+        "controls": {
+          "$ref": "#/$defs/Text"
+        },
+        "goal": {
+          "$ref": "#/$defs/Text"
+        },
+        "help": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "capture": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Hash"
+          }
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Action"
+          }
+        },
+        "firstInputMs": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Nat"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "firstActionMs": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Nat"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "payoffMs": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Nat"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "choiceMs": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Nat"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "longestStallMs": {
+          "$ref": "#/$defs/Nat"
+        },
+        "repeated": {
+          "$ref": "#/$defs/Flag"
+        },
+        "motive": {
+          "$ref": "#/$defs/Text"
+        },
+        "quit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recovery": {
+          "$ref": "#/$defs/Text"
+        },
+        "change": {
+          "$ref": "#/$defs/Text"
+        },
+        "findings": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Finding"
+          }
+        },
+        "smooth": {
+          "$ref": "#/$defs/Score"
+        },
+        "engaging": {
+          "$ref": "#/$defs/Score"
+        },
+        "verdict": {
+          "$ref": "#/$defs/Verdict"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Issue"
+          }
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        }
+      }
+    },
+    "CopyItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trigger",
+        "source",
+        "template",
+        "example",
+        "cause",
+        "neighbors",
+        "expiry",
+        "input",
+        "decision",
+        "rationale",
+        "before",
+        "after"
+      ],
+      "properties": {
+        "trigger": {
+          "$ref": "#/$defs/Id"
+        },
+        "source": {
+          "$ref": "#/$defs/Text"
+        },
+        "template": {
+          "$ref": "#/$defs/Text"
+        },
+        "example": {
+          "$ref": "#/$defs/Text"
+        },
+        "cause": {
+          "$ref": "#/$defs/Text"
+        },
+        "neighbors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "expiry": {
+          "$ref": "#/$defs/Text"
+        },
+        "input": {
+          "$ref": "#/$defs/Text"
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "keep",
+            "cut",
+            "revise",
+            "move"
+          ]
+        },
+        "rationale": {
+          "$ref": "#/$defs/Text"
+        },
+        "before": {
+          "$ref": "#/$defs/Anchor"
+        },
+        "after": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Anchor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "subject",
+        "spec",
+        "build",
+        "findings",
+        "triggers",
+        "issues",
+        "gaps",
+        "verdict"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "challenge",
+            "copy",
+            "art",
+            "mix",
+            "qa",
+            "assessment",
+            "adjudication",
+            "release"
+          ]
+        },
+        "subject": {
+          "$ref": "#/$defs/Hash"
+        },
+        "spec": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "build": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "findings": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Finding"
+          }
+        },
+        "triggers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CopyItem"
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Issue"
+          }
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "verdict": {
+          "$ref": "#/$defs/Verdict"
+        }
+      }
+    },
+    "Decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "cursor",
+        "subject",
+        "plan",
+        "spec",
+        "build",
+        "target",
+        "evidence",
+        "counterevidence",
+        "reason",
+        "recheck",
+        "tasks"
+      ],
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "adopt",
+            "select",
+            "freeze",
+            "accept",
+            "repair",
+            "retest",
+            "replan",
+            "stop",
+            "approve_art",
+            "approve_stage",
+            "approve_private",
+            "approve_public",
+            "approve_sale"
+          ]
+        },
+        "cursor": {
+          "$ref": "#/$defs/Cursor"
+        },
+        "subject": {
+          "$ref": "#/$defs/Hash"
+        },
+        "plan": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "spec": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "build": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Hash"
+          }
+        },
+        "counterevidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Hash"
+          }
+        },
+        "reason": {
+          "$ref": "#/$defs/Text"
+        },
+        "recheck": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Task"
+          }
+        }
+      }
+    },
+    "Op": {
+      "type": "string",
+      "enum": [
+        "create",
+        "configure",
+        "asset",
+        "grant_use",
+        "listing",
+        "catalog_off",
+        "publish",
+        "test",
+        "declaration",
+        "audience",
+        "sale"
+      ]
+    },
+    "Target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ownerType",
+        "owner",
+        "universe",
+        "root",
+        "visibility",
+        "version",
+        "permissions",
+        "settings",
+        "audience",
+        "rating"
+      ],
+      "properties": {
+        "ownerType": {
+          "type": "string",
+          "const": "user"
+        },
+        "owner": {
+          "$ref": "#/$defs/RemoteId"
+        },
+        "universe": {
+          "$ref": "#/$defs/RemoteId"
+        },
+        "root": {
+          "$ref": "#/$defs/RemoteId"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": [
+            "private",
+            "public",
+            "unknown"
+          ]
+        },
+        "version": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RemoteId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "permissions": {
+          "$ref": "#/$defs/Hash"
+        },
+        "settings": {
+          "$ref": "#/$defs/Hash"
+        },
+        "audience": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rating": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Dossier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "build",
+        "target",
+        "inventory",
+        "listing",
+        "answers",
+        "audience",
+        "devices",
+        "eligibility",
+        "commerce",
+        "recovery",
+        "ratingBasis",
+        "form",
+        "reach",
+        "maturity",
+        "changes",
+        "untested"
+      ],
+      "properties": {
+        "build": {
+          "$ref": "#/$defs/Hash"
+        },
+        "target": {
+          "$ref": "#/$defs/Hash"
+        },
+        "inventory": {
+          "$ref": "#/$defs/Hash"
+        },
+        "listing": {
+          "$ref": "#/$defs/Hash"
+        },
+        "answers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Answer"
+          }
+        },
+        "audience": {
+          "$ref": "#/$defs/Id"
+        },
+        "devices": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "eligibility": {
+          "$ref": "#/$defs/Hash"
+        },
+        "commerce": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recovery": {
+          "$ref": "#/$defs/Hash"
+        },
+        "ratingBasis": {
+          "$ref": "#/$defs/Text"
+        },
+        "form": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reach": {
+          "$ref": "#/$defs/Text"
+        },
+        "maturity": {
+          "type": "string",
+          "enum": [
+            "Minimal",
+            "Mild",
+            "Moderate",
+            "Content May Vary",
+            "Restricted"
+          ]
+        },
+        "changes": {
+          "$ref": "#/$defs/Text"
+        },
+        "untested": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        }
+      }
+    },
+    "Answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question",
+        "response",
+        "basis",
+        "reviewer"
+      ],
+      "properties": {
+        "question": {
+          "$ref": "#/$defs/Text"
+        },
+        "response": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "basis": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Anchor"
+          }
+        },
+        "reviewer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "kind",
+        "benefit",
+        "freePath",
+        "defaultRobux",
+        "hosted",
+        "forSale",
+        "receiptTests",
+        "name",
+        "description",
+        "image",
+        "priceBasis",
+        "priceRationale"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "product"
+          ]
+        },
+        "benefit": {
+          "$ref": "#/$defs/Text"
+        },
+        "freePath": {
+          "$ref": "#/$defs/Text"
+        },
+        "defaultRobux": {
+          "$ref": "#/$defs/Pos"
+        },
+        "hosted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RemoteId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "forSale": {
+          "$ref": "#/$defs/Flag"
+        },
+        "receiptTests": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "$ref": "#/$defs/Text"
+        },
+        "description": {
+          "$ref": "#/$defs/Text"
+        },
+        "image": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "priceBasis": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Anchor"
+          },
+          "minItems": 1
+        },
+        "priceRationale": {
+          "$ref": "#/$defs/Text"
+        }
+      }
+    },
+    "Catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "universe",
+        "items"
+      ],
+      "properties": {
+        "universe": {
+          "$ref": "#/$defs/RemoteId"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Item"
+          },
+          "minItems": 0
+        }
+      }
+    },
+    "Intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "op",
+        "owner",
+        "target",
+        "prior",
+        "payload",
+        "build",
+        "decision",
+        "policy",
+        "expected",
+        "expires",
+        "run",
+        "logical",
+        "attempt"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/Hash"
+        },
+        "op": {
+          "$ref": "#/$defs/Op"
+        },
+        "owner": {
+          "$ref": "#/$defs/RemoteId"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "prior": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RemoteId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "payload": {
+          "$ref": "#/$defs/Hash"
+        },
+        "build": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "decision": {
+          "$ref": "#/$defs/Hash"
+        },
+        "policy": {
+          "$ref": "#/$defs/Hash"
+        },
+        "expected": {
+          "$ref": "#/$defs/Text"
+        },
+        "expires": {
+          "$ref": "#/$defs/Time"
+        },
+        "run": {
+          "$ref": "#/$defs/Id"
+        },
+        "logical": {
+          "$ref": "#/$defs/Id"
+        },
+        "attempt": {
+          "$ref": "#/$defs/Pos"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "type": "string",
+                "const": "create"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "target": {
+                "type": "null"
+              },
+              "prior": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "target": {
+                "$ref": "#/$defs/Hash"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "publish",
+                  "test",
+                  "audience",
+                  "declaration",
+                  "sale"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "build": {
+                "$ref": "#/$defs/Hash"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "status",
+        "operation",
+        "resource",
+        "version",
+        "target",
+        "proof",
+        "at",
+        "reason",
+        "intent"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/Hash"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "absent",
+            "applied",
+            "rejected",
+            "uncertain"
+          ]
+        },
+        "operation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resource": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RemoteId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RemoteId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proof": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Hash"
+          }
+        },
+        "at": {
+          "$ref": "#/$defs/Time"
+        },
+        "reason": {
+          "$ref": "#/$defs/Text"
+        },
+        "intent": {
+          "$ref": "#/$defs/Hash"
+        }
+      }
+    },
+    "Verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intent",
+        "receipt",
+        "target",
+        "build",
+        "version",
+        "history",
+        "tests",
+        "time",
+        "result",
+        "remote",
+        "limitations",
+        "catalog",
+        "publicProof"
+      ],
+      "properties": {
+        "intent": {
+          "$ref": "#/$defs/Hash"
+        },
+        "receipt": {
+          "$ref": "#/$defs/Hash"
+        },
+        "target": {
+          "$ref": "#/$defs/Hash"
+        },
+        "build": {
+          "$ref": "#/$defs/Hash"
+        },
+        "version": {
+          "$ref": "#/$defs/RemoteId"
+        },
+        "history": {
+          "$ref": "#/$defs/Hash"
+        },
+        "tests": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Hash"
+          }
+        },
+        "time": {
+          "$ref": "#/$defs/Time"
+        },
+        "result": {
+          "$ref": "#/$defs/Verdict"
+        },
+        "remote": {
+          "$ref": "#/$defs/Disposition"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "catalog": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "publicProof": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Closure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "segment",
+        "spec",
+        "build",
+        "accept",
+        "regression",
+        "verification",
+        "snapshot"
+      ],
+      "properties": {
+        "segment": {
+          "$ref": "#/$defs/Id"
+        },
+        "spec": {
+          "$ref": "#/$defs/Hash"
+        },
+        "build": {
+          "$ref": "#/$defs/Hash"
+        },
+        "accept": {
+          "$ref": "#/$defs/Hash"
+        },
+        "regression": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Hash"
+          }
+        },
+        "verification": {
+          "$ref": "#/$defs/Hash"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/Hash"
+        }
+      }
+    },
+    "Move": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to",
+        "basis",
+        "reason"
+      ],
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/Cursor"
+        },
+        "to": {
+          "$ref": "#/$defs/Cursor"
+        },
+        "basis": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Hash"
+          }
+        },
+        "reason": {
+          "$ref": "#/$defs/Text"
+        }
+      }
+    },
+    "Wait": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "continuation",
+        "key",
+        "attempt",
+        "wake",
+        "deadline",
+        "reason"
+      ],
+      "properties": {
+        "continuation": {
+          "$ref": "#/$defs/Cursor"
+        },
+        "key": {
+          "$ref": "#/$defs/Id"
+        },
+        "attempt": {
+          "$ref": "#/$defs/Nat"
+        },
+        "wake": {
+          "$ref": "#/$defs/Time"
+        },
+        "deadline": {
+          "$ref": "#/$defs/Time"
+        },
+        "reason": {
+          "$ref": "#/$defs/Text"
+        }
+      }
+    },
+    "Stop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "continuation",
+        "reasons",
+        "remote",
+        "latest",
+        "pending",
+        "used",
+        "next",
+        "catalog"
+      ],
+      "properties": {
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "AWAITING_APPROVAL",
+            "RELEASED_PUBLIC",
+            "BUDGET_EXHAUSTED",
+            "BLOCKED",
+            "CANCELLED"
+          ]
+        },
+        "continuation": {
+          "$ref": "#/$defs/Cursor"
+        },
+        "reasons": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "remote": {
+          "$ref": "#/$defs/Disposition"
+        },
+        "latest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pending": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Hash"
+          }
+        },
+        "used": {
+          "$ref": "#/$defs/Spend"
+        },
+        "next": {
+          "$ref": "#/$defs/Text"
+        },
+        "catalog": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "segment",
+        "spec",
+        "status",
+        "repairs",
+        "replans",
+        "closure"
+      ],
+      "properties": {
+        "segment": {
+          "$ref": "#/$defs/Id"
+        },
+        "spec": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "unverified",
+            "active",
+            "provisional",
+            "closed",
+            "reopened",
+            "cut"
+          ]
+        },
+        "repairs": {
+          "$ref": "#/$defs/Nat"
+        },
+        "replans": {
+          "$ref": "#/$defs/Nat"
+        },
+        "closure": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "State": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run",
+        "sequence",
+        "head",
+        "cursor",
+        "saved",
+        "wait",
+        "plan",
+        "segments",
+        "jobs",
+        "pending",
+        "openIssues",
+        "lastGood",
+        "candidate",
+        "target",
+        "latest",
+        "disposition",
+        "used",
+        "stop",
+        "generation",
+        "catalog",
+        "trial",
+        "draft",
+        "approval",
+        "revision",
+        "pausedUs"
+      ],
+      "properties": {
+        "run": {
+          "$ref": "#/$defs/Id"
+        },
+        "sequence": {
+          "$ref": "#/$defs/Nat"
+        },
+        "head": {
+          "$ref": "#/$defs/Hash"
+        },
+        "cursor": {
+          "$ref": "#/$defs/Cursor"
+        },
+        "saved": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Cursor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "wait": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "plan": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Progress"
+          }
+        },
+        "jobs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Hash"
+          }
+        },
+        "pending": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Hash"
+          }
+        },
+        "openIssues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Hash"
+          }
+        },
+        "lastGood": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "candidate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "latest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "disposition": {
+          "$ref": "#/$defs/Disposition"
+        },
+        "used": {
+          "$ref": "#/$defs/Spend"
+        },
+        "stop": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "generation": {
+          "$ref": "#/$defs/Nat"
+        },
+        "catalog": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "trial": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "draft": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "approval": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pausedUs": {
+          "$ref": "#/$defs/Nat"
+        }
+      }
+    },
+    "Event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "seq",
+        "run",
+        "at",
+        "prev",
+        "actor",
+        "job",
+        "fence",
+        "type",
+        "body"
+      ],
+      "properties": {
+        "v": {
+          "type": "integer",
+          "const": 3
+        },
+        "seq": {
+          "$ref": "#/$defs/Pos"
+        },
+        "run": {
+          "$ref": "#/$defs/Id"
+        },
+        "at": {
+          "$ref": "#/$defs/Time"
+        },
+        "prev": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "actor": {
+          "$ref": "#/$defs/Role"
+        },
+        "job": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fence": {
+          "$ref": "#/$defs/Nat"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "Admitted",
+            "Probed",
+            "Dispatched",
+            "Exited",
+            "Reported",
+            "Indexed",
+            "Built",
+            "Measured",
+            "Captured",
+            "Decided",
+            "IssueChanged",
+            "Moved",
+            "Waiting",
+            "IntentSaved",
+            "Received",
+            "Reconciled",
+            "Verified",
+            "Closed",
+            "Stopped",
+            "Metered",
+            "Inspected",
+            "ChallengeSaved",
+            "Tried",
+            "CatalogRead",
+            "ChoiceSealed",
+            "TrialCompleted",
+            "Drafted",
+            "OwnerApproved",
+            "OwnerRevised",
+            "Repaired"
+          ]
+        },
+        "body": {
+          "$ref": "#/$defs/Hash"
+        }
+      }
+    },
+    "Version": {
+      "type": "integer",
+      "const": 2
+    },
+    "Int": {
+      "type": "integer"
+    },
+    "Risk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "owner",
+        "risk",
+        "likelihood",
+        "severity",
+        "trigger",
+        "mitigation"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "owner": {
+          "$ref": "#/$defs/Role"
+        },
+        "risk": {
+          "$ref": "#/$defs/Text"
+        },
+        "likelihood": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "critical",
+            "major",
+            "minor"
+          ]
+        },
+        "trigger": {
+          "$ref": "#/$defs/Text"
+        },
+        "mitigation": {
+          "$ref": "#/$defs/Text"
+        }
+      }
+    },
+    "Authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "basis",
+        "recordedOn",
+        "statement",
+        "scope"
+      ],
+      "properties": {
+        "basis": {
+          "type": "string",
+          "const": "owner_instruction"
+        },
+        "recordedOn": {
+          "type": "string",
+          "format": "date"
+        },
+        "statement": {
+          "$ref": "#/$defs/Text"
+        },
+        "scope": {
+          "$ref": "#/$defs/Text"
+        }
+      }
+    },
+    "OwnerEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "universe",
+        "root",
+        "url",
+        "checkedAt"
+      ],
+      "properties": {
+        "universe": {
+          "$ref": "#/$defs/RemoteId"
+        },
+        "root": {
+          "$ref": "#/$defs/RemoteId"
+        },
+        "url": {
+          "$ref": "#/$defs/Url"
+        },
+        "checkedAt": {
+          "$ref": "#/$defs/Time"
+        }
+      }
+    },
+    "PublicGrant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "audience",
+        "designDefault",
+        "maturity",
+        "channel",
+        "requireIndependentReview",
+        "requireVerifiedPrivate",
+        "ifIneligible",
+        "ownerApproval",
+        "hubPermission"
+      ],
+      "properties": {
+        "decision": {
+          "type": "string",
+          "const": "approve_public"
+        },
+        "audience": {
+          "type": "string",
+          "const": "director_from_frozen_content"
+        },
+        "designDefault": {
+          "type": "string",
+          "const": "all_ages"
+        },
+        "maturity": {
+          "type": "string",
+          "const": "most_restrictive_truthful"
+        },
+        "channel": {
+          "type": "string",
+          "const": "codex_computer_use_signed_in_creator_hub"
+        },
+        "requireIndependentReview": {
+          "type": "boolean",
+          "const": true
+        },
+        "requireVerifiedPrivate": {
+          "type": "boolean",
+          "const": true
+        },
+        "ifIneligible": {
+          "type": "string",
+          "const": "block_with_reason"
+        },
+        "ownerApproval": {
+          "type": "string",
+          "const": "per_game_draft_sha256_build_sha256_private_version"
+        },
+        "hubPermission": {
+          "type": "string",
+          "const": "owner_authorized_for_approved_game_only"
+        }
+      }
+    },
+    "SalesGrant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kinds",
+        "channel",
+        "createForSale",
+        "enable",
+        "decision",
+        "price",
+        "requireFakeReceipts",
+        "requireCompleteFreePath",
+        "payToWin",
+        "rewardedAds",
+        "subscriptions",
+        "ownerApproval"
+      ],
+      "properties": {
+        "kinds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "product"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "channel": {
+          "type": "string",
+          "const": "open_cloud"
+        },
+        "createForSale": {
+          "type": "boolean",
+          "const": false
+        },
+        "enable": {
+          "type": "string",
+          "const": "after_verified_public"
+        },
+        "decision": {
+          "type": "string",
+          "const": "approve_sale"
+        },
+        "price": {
+          "type": "string",
+          "const": "director_research_based"
+        },
+        "requireFakeReceipts": {
+          "type": "boolean",
+          "const": true
+        },
+        "requireCompleteFreePath": {
+          "type": "boolean",
+          "const": false
+        },
+        "payToWin": {
+          "type": "boolean",
+          "const": true
+        },
+        "rewardedAds": {
+          "type": "boolean",
+          "const": true
+        },
+        "subscriptions": {
+          "type": "boolean",
+          "const": true
+        },
+        "ownerApproval": {
+          "type": "string",
+          "const": "per_game_draft_sha256_build_sha256_private_version"
+        }
+      }
+    },
+    "Prohibitions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "robuxSpend",
+        "otherSpend",
+        "paidBadges",
+        "ads",
+        "sponsorships",
+        "fees",
+        "identityActions",
+        "liveness",
+        "securityChallenges",
+        "accountChanges",
+        "personalAttestations",
+        "automatePlayer"
+      ],
+      "properties": {
+        "robuxSpend": {
+          "type": "integer",
+          "const": 0
+        },
+        "otherSpend": {
+          "type": "integer",
+          "const": 0
+        },
+        "paidBadges": {
+          "type": "boolean",
+          "const": false
+        },
+        "ads": {
+          "type": "boolean",
+          "const": false
+        },
+        "sponsorships": {
+          "type": "boolean",
+          "const": false
+        },
+        "fees": {
+          "type": "boolean",
+          "const": false
+        },
+        "identityActions": {
+          "type": "boolean",
+          "const": false
+        },
+        "liveness": {
+          "type": "boolean",
+          "const": false
+        },
+        "securityChallenges": {
+          "type": "boolean",
+          "const": false
+        },
+        "accountChanges": {
+          "type": "boolean",
+          "const": false
+        },
+        "personalAttestations": {
+          "type": "boolean",
+          "const": false
+        },
+        "automatePlayer": {
+          "type": "boolean",
+          "const": false
+        }
+      }
+    },
+    "Challenge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trial",
+        "profile",
+        "commitment",
+        "route"
+      ],
+      "properties": {
+        "trial": {
+          "$ref": "#/$defs/Id"
+        },
+        "profile": {
+          "$ref": "#/$defs/Hash"
+        },
+        "commitment": {
+          "$ref": "#/$defs/Hash"
+        },
+        "route": {
+          "type": "string",
+          "enum": [
+            "listen",
+            "library",
+            "visual"
+          ]
+        }
+      }
+    },
+    "Trial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "build",
+        "spec",
+        "profile",
+        "seed",
+        "repeat",
+        "mode",
+        "persona",
+        "goal",
+        "durationMs",
+        "fixture",
+        "expected"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "build": {
+          "$ref": "#/$defs/Hash"
+        },
+        "spec": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "profile": {
+          "$ref": "#/$defs/Id"
+        },
+        "seed": {
+          "$ref": "#/$defs/Nat"
+        },
+        "repeat": {
+          "$ref": "#/$defs/Pos"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "scripted",
+            "explore",
+            "perf",
+            "clean",
+            "reference"
+          ]
+        },
+        "persona": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Persona"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "goal": {
+          "$ref": "#/$defs/Text"
+        },
+        "durationMs": {
+          "$ref": "#/$defs/Pos"
+        },
+        "fixture": {
+          "$ref": "#/$defs/Hash"
+        },
+        "expected": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "Control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frame",
+        "kind",
+        "code",
+        "x",
+        "y",
+        "ms",
+        "phase"
+      ],
+      "properties": {
+        "frame": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "key",
+            "button",
+            "move",
+            "look",
+            "touch",
+            "wait",
+            "stop"
+          ]
+        },
+        "code": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "x": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Num"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "y": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Num"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ms": {
+          "$ref": "#/$defs/Nat"
+        },
+        "phase": {
+          "type": "string",
+          "enum": [
+            "down",
+            "move",
+            "up",
+            "pulse",
+            "none"
+          ]
+        }
+      }
+    },
+    "Sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wallMs",
+        "gameMs",
+        "phase",
+        "name",
+        "value",
+        "unit"
+      ],
+      "properties": {
+        "wallMs": {
+          "$ref": "#/$defs/Nat"
+        },
+        "gameMs": {
+          "$ref": "#/$defs/Nat"
+        },
+        "phase": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "$ref": "#/$defs/Id"
+        },
+        "value": {
+          "$ref": "#/$defs/Num"
+        },
+        "unit": {
+          "$ref": "#/$defs/Text"
+        }
+      }
+    },
+    "Media": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "handle",
+        "file",
+        "kind",
+        "startMs",
+        "lengthMs"
+      ],
+      "properties": {
+        "handle": {
+          "$ref": "#/$defs/Id"
+        },
+        "file": {
+          "$ref": "#/$defs/Hash"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "image",
+            "audio"
+          ]
+        },
+        "startMs": {
+          "$ref": "#/$defs/Nat"
+        },
+        "lengthMs": {
+          "$ref": "#/$defs/Nat"
+        }
+      }
+    },
+    "Effect": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "template",
+            "isPublish"
+          ],
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "create"
+            },
+            "template": {
+              "$ref": "#/$defs/RemoteId"
+            },
+            "isPublish": {
+              "type": "boolean",
+              "const": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "field",
+            "listing",
+            "seats",
+            "devices"
+          ],
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "configure"
+            },
+            "field": {
+              "type": "string",
+              "enum": [
+                "place",
+                "universe"
+              ]
+            },
+            "listing": {
+              "$ref": "#/$defs/Hash"
+            },
+            "seats": {
+              "$ref": "#/$defs/Pos"
+            },
+            "devices": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "assetType",
+            "input",
+            "rights",
+            "name"
+          ],
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "asset"
+            },
+            "assetType": {
+              "type": "string",
+              "enum": [
+                "Audio",
+                "Model",
+                "Image"
+              ]
+            },
+            "input": {
+              "$ref": "#/$defs/Hash"
+            },
+            "rights": {
+              "$ref": "#/$defs/Hash"
+            },
+            "name": {
+              "$ref": "#/$defs/Text"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "asset"
+          ],
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "grant_use"
+            },
+            "asset": {
+              "$ref": "#/$defs/RemoteId"
+            },
+            "more": {
+              "type": "array",
+              "maxItems": 49,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/RemoteId"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "field",
+            "listing",
+            "assets"
+          ],
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "listing"
+            },
+            "field": {
+              "type": "string",
+              "enum": [
+                "icon",
+                "previews"
+              ]
+            },
+            "listing": {
+              "$ref": "#/$defs/Hash"
+            },
+            "assets": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/RemoteId"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "clean"
+          ],
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "publish"
+            },
+            "clean": {
+              "$ref": "#/$defs/Hash"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "suite",
+            "nonce",
+            "version",
+            "expected"
+          ],
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "test"
+            },
+            "suite": {
+              "$ref": "#/$defs/Hash"
+            },
+            "nonce": {
+              "$ref": "#/$defs/Id"
+            },
+            "version": {
+              "$ref": "#/$defs/RemoteId"
+            },
+            "expected": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "catalog",
+            "item"
+          ],
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "catalog_off"
+            },
+            "catalog": {
+              "$ref": "#/$defs/Hash"
+            },
+            "item": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "dossier",
+            "screen",
+            "step"
+          ],
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "declaration"
+            },
+            "dossier": {
+              "$ref": "#/$defs/Hash"
+            },
+            "screen": {
+              "$ref": "#/$defs/Hash"
+            },
+            "step": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "dossier",
+            "screen",
+            "step"
+          ],
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "audience"
+            },
+            "dossier": {
+              "$ref": "#/$defs/Hash"
+            },
+            "screen": {
+              "$ref": "#/$defs/Hash"
+            },
+            "step": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "catalog",
+            "item",
+            "hosted",
+            "forSale"
+          ],
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "sale"
+            },
+            "catalog": {
+              "$ref": "#/$defs/Hash"
+            },
+            "item": {
+              "$ref": "#/$defs/Id"
+            },
+            "hosted": {
+              "$ref": "#/$defs/RemoteId"
+            },
+            "forSale": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        }
+      ]
+    },
+    "Persona": {
+      "type": "string",
+      "enum": [
+        "newcomer",
+        "grinder",
+        "mobile",
+        "specialist"
+      ]
+    },
+    "Choice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trial",
+        "choice",
+        "gameMs",
+        "wallMs"
+      ],
+      "properties": {
+        "trial": {
+          "$ref": "#/$defs/Hash"
+        },
+        "choice": {
+          "type": "string",
+          "enum": [
+            "continue",
+            "quit"
+          ]
+        },
+        "gameMs": {
+          "$ref": "#/$defs/Nat"
+        },
+        "wallMs": {
+          "$ref": "#/$defs/Nat"
+        }
+      }
+    },
+    "Completion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trial",
+        "checks",
+        "captures"
+      ],
+      "properties": {
+        "trial": {
+          "$ref": "#/$defs/Hash"
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Hash"
+          }
+        },
+        "captures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Hash"
+          }
+        }
+      }
+    },
+    "Assignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "output",
+        "review",
+        "subject",
+        "cursor",
+        "base",
+        "spec",
+        "build",
+        "plan",
+        "target",
+        "suite",
+        "evidence"
+      ],
+      "properties": {
+        "output": {
+          "type": "string",
+          "enum": [
+            "Plan",
+            "Spec",
+            "Catalog",
+            "Dossier",
+            "Decision",
+            "Research",
+            "Patch",
+            "Art",
+            "Sound",
+            "Play",
+            "Review",
+            "Probe",
+            "none"
+          ]
+        },
+        "review": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "subject": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cursor": {
+          "$ref": "#/$defs/Cursor"
+        },
+        "base": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "spec": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "build": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "plan": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "suite": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Hash"
+          }
+        }
+      }
+    },
+    "Fixture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "build",
+        "profile",
+        "seed",
+        "repeat",
+        "mode",
+        "route",
+        "save",
+        "assertions",
+        "phases",
+        "control"
+      ],
+      "properties": {
+        "build": {
+          "$ref": "#/$defs/Hash"
+        },
+        "profile": {
+          "$ref": "#/$defs/Id"
+        },
+        "seed": {
+          "$ref": "#/$defs/Nat"
+        },
+        "repeat": {
+          "$ref": "#/$defs/Pos"
+        },
+        "mode": {
+          "$ref": "#/$defs/Id"
+        },
+        "route": {
+          "$ref": "#/$defs/Text"
+        },
+        "save": {
+          "$ref": "#/$defs/Text"
+        },
+        "assertions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "phases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "control": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ReleaseDraft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run",
+        "digest",
+        "build",
+        "version",
+        "target",
+        "verification",
+        "dossier",
+        "previous"
+      ],
+      "properties": {
+        "run": {
+          "$ref": "#/$defs/Id"
+        },
+        "digest": {
+          "$ref": "#/$defs/Hash"
+        },
+        "build": {
+          "$ref": "#/$defs/Hash"
+        },
+        "version": {
+          "$ref": "#/$defs/RemoteId"
+        },
+        "target": {
+          "$ref": "#/$defs/Hash"
+        },
+        "verification": {
+          "$ref": "#/$defs/Hash"
+        },
+        "dossier": {
+          "$ref": "#/$defs/Hash"
+        },
+        "previous": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "OwnerApproval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run",
+        "digest",
+        "build",
+        "version",
+        "target",
+        "verification",
+        "dossier",
+        "draft",
+        "owner",
+        "permission"
+      ],
+      "properties": {
+        "run": {
+          "$ref": "#/$defs/Id"
+        },
+        "digest": {
+          "$ref": "#/$defs/Hash"
+        },
+        "build": {
+          "$ref": "#/$defs/Hash"
+        },
+        "version": {
+          "$ref": "#/$defs/RemoteId"
+        },
+        "target": {
+          "$ref": "#/$defs/Hash"
+        },
+        "verification": {
+          "$ref": "#/$defs/Hash"
+        },
+        "dossier": {
+          "$ref": "#/$defs/Hash"
+        },
+        "draft": {
+          "$ref": "#/$defs/Hash"
+        },
+        "owner": {
+          "$ref": "#/$defs/RemoteId"
+        },
+        "permission": {
+          "type": "string",
+          "const": "owner_authorized"
+        }
+      }
+    },
+    "Repair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stop",
+        "harness",
+        "commission"
+      ],
+      "properties": {
+        "stop": {
+          "$ref": "#/$defs/Hash"
+        },
+        "harness": {
+          "$ref": "#/$defs/Hash"
+        },
+        "commission": {
+          "$ref": "#/$defs/Hash"
+        }
+      }
+    },
+    "OwnerRevision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "draft",
+        "notes"
+      ],
+      "properties": {
+        "draft": {
+          "$ref": "#/$defs/Hash"
+        },
+        "notes": {
+          "$ref": "#/$defs/Text"
+        }
+      }
+    }
+  },
+  "title": "Roblox single-host game loop v1"
+}
