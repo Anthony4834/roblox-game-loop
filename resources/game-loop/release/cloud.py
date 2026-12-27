@@ -326,9 +326,9 @@ def _moderated(asset: Doc, kind: str, aid: str) -> str:
 
 
 def _asset_proof(ctx: Ctx, aid: str, source: Hash | None = None) -> tuple[Hash, Doc]:
-    for ev in _active.get().rows("Reconciled"):
+    for ev in _active.get().answers(ctx, aid):
         r = ctx.read("Receipt", ev["body"])
-        if r["status"] == "applied" and r["resource"] == aid:
+        if ev["type"] == "Reconciled" and r["status"] == "applied" and r["resource"] == aid:
             i = ctx.read("Intent", r["intent"])
             e = ctx.read("Effect", i["payload"])
             if e["op"] != "asset":

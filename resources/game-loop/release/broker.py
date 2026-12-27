@@ -145,6 +145,18 @@ class _Session:
     facts: list[tuple[str, Doc]] = field(default_factory=list)
     sent: bool = False
     inventory: set[str] = field(default_factory=set)
+    index: tuple[int, dict[str, list[Doc]]] = (-1, {})
+
+    def answers(self, ctx: Ctx, key: str) -> list[Doc]:
+        """The receipts of one intent or of one resource, oldest first. Every record is read once, not once per question."""
+        if self.index[0] != len(self.events):
+            found: dict[str, list[Doc]] = {}
+            for e in self.rows("Received", "Reconciled"):
+                r = ctx.read("Receipt", e["body"])
+                for name in {r["intent"], r["resource"]} - {None}:
+                    found.setdefault(name, []).append(e)
+            self.index = (len(self.events), found)
+        return self.index[1].get(key, [])
 
     def rows(self, *names: str) -> Iterator[Doc]:
         return (e for e in self.events if e["type"] in names)
@@ -199,9 +211,9 @@ def _files(ctx: Ctx, sha: Hash) -> dict[str, Hash]:
 
 
 def _receipts(ctx: Ctx, digest: Hash, *, final: bool = False) -> Iterator[tuple[Hash, Doc]]:
-    for e in _active.get().rows(*(("Reconciled",) if final else ("Received", "Reconciled"))):
+    for e in _active.get().answers(ctx, digest):
         r = ctx.read("Receipt", e["body"])
-        if r["intent"] == digest:
+        if r["intent"] == digest and (e["type"] == "Reconciled" or not final):
             _require(r["key"] == ctx.read("Intent", digest)["key"], "receipt_key")
             yield e["body"], r
 
