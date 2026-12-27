@@ -763,6 +763,14 @@ class Gates(unittest.TestCase):
         self.assertEqual(w.remote.art["icon"], "assets/32")
         self.fault("effect_applied", w.arm, dict(closed, name="listing store-icon.png"))
 
+    def test_the_same_place_file_publishes_again_for_a_new_build(self) -> None:
+        w = self.w
+        w.apply(w.effect("publish"), logical="publish-one")
+        first = w.read("Target", w.target)["version"]
+        self.fault("effect_applied", lambda: w.arm(w.effect("publish"), logical="publish-one"))
+        w.apply(w.effect("publish"), logical="publish-two")  # Only the store pictures differ
+        self.assertGreater(int(w.read("Target", w.target)["version"]), int(first))
+
     def test_foreign_ids_and_old_owner(self) -> None:
         w = self.w
         for old in b._OLD:

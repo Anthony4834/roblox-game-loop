@@ -319,7 +319,9 @@ def _authorize(ctx: Ctx, i: Doc, *, saved: Hash | None = None) -> None:
         if old["op"] != op:
             continue
         prior = ctx.read("Effect", old["payload"])
-        same = (op == "create" or i["logical"] == old["logical"] or old["payload"] == i["payload"]
+        same = (op == "create" or i["logical"] == old["logical"]
+                # A version that only changes store pictures has the same place file. Each build is published once.
+                or old["payload"] == i["payload"] and op != "publish"
                 or op in ("sale", "catalog_off") and prior["item"] == effect["item"]
                 or op == "asset" and prior["input"] == effect["input"] and is_open(prior) >= is_open(effect)
                 or op == "test" and prior["nonce"] == effect["nonce"])
