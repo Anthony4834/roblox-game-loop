@@ -8,6 +8,9 @@ Choose the checks that cover the change. Record the game, build, test mode and o
 - Exercise mouse and keyboard, gamepad and touch controls where supported. Try holding and releasing input across a menu or focus change.
 - For progression changes, repeat a fixed action before buying anything. Compare rewards and capacity, then buy a single upgrade and repeat. Use a test profile.
 
+- Before a version is handed over, run `python resources/tools/twice.py <game folder>`. It finds a name of a module that is given twice, which passes every unit test and crashes later.
+- Then let a script use everything once in Studio and print every client and server error: each station, each stall and menu, a run and the way back, as a new and as a rich player. An example is `tour.py` in iq-every-second. A look at the part that was changed is not enough: a change to one stall once broke every station for five versions.
+
 ## Multiplayer and art
 
 - Start a local server with two clients. Compare each player's view of a tool in motion. Check that private progress and shared world state match the intended design.
