@@ -55,15 +55,17 @@ def ready(opus):
     return binary(opus).is_file() and (CLAUDE/".credentials.json" if opus else CODEX/"auth.json").is_file()
 
 
-@cache
-def clients():
-    """Which of Codex (False) and Claude Code (True) this PC can use. One is enough. Fixed while the loop runs."""
+def signed_in():
+    """Which of Codex (False) and Claude Code (True) this PC can use. One is enough."""
     if host.USE != "both":
         return (host.USE == "claude",)
     found = tuple(opus for opus in (False, True) if ready(opus))
     if not found:
         raise Fault("client_missing", "Install and sign in to Codex or Claude Code")
     return found
+
+
+clients = cache(signed_in)  # Fixed while the loop runs
 
 
 def serves(opus):

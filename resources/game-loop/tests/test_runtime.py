@@ -24,10 +24,16 @@ import specialists
 from contracts import Fault, _HOME, canonical, projection
 
 
-_CLIENTS=runtime.clients
-
-
 class Runtime(unittest.TestCase):
+    def setUp(self):
+        # A PC may have only one of the two clients. These tests start neither.
+        real=runtime.identify
+        def identify(opus):
+            return real(opus) if runtime.binary(opus).is_file() else dict(model=runtime.MODELS[opus],version="absent",sha="0"*64)
+        spot=patch.object(runtime,"identify",identify)
+        spot.start()
+        self.addCleanup(spot.stop)
+
     def answered(self, role, kind, answers, final=True):
         """Run one real execute() with a stand-in client that returns these answers in turn."""
         import launcher, roles, test_roles
@@ -500,9 +506,9 @@ class Runtime(unittest.TestCase):
                                 ((False,True),"chatgpt",(False,)),((False,True),"claude",(True,)),((),"claude",(True,))):
             with self.subTest(signed=signed,use=use),patch.object(runtime,"ready",lambda opus:opus in signed), \
                     patch.object(runtime.host,"USE",use):
-                self.assertEqual(_CLIENTS.__wrapped__(),want)
+                self.assertEqual(runtime.signed_in(),want)
         with patch.object(runtime,"ready",return_value=False),self.assertRaisesRegex(Fault,"client_missing"):
-            _CLIENTS.__wrapped__()
+            runtime.signed_in()
 
     def test_a_client_without_audio_gets_measurements(self):
         import base64, io, sight
