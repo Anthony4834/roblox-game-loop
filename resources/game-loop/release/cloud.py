@@ -460,6 +460,14 @@ def _prepare(ctx: Ctx, i: Doc, e: Doc, t: Doc) -> tuple[str, str, Doc]:
 def _mutate(ctx: Ctx, digest: Hash, method: str, route: str, kwargs: Doc,
             scopes: set[str] | None = None) -> Doc:
     s = _active.get()
+    _ready(ctx, digest, scopes)
+    s.sent = True
+    return s.api.request(method, route, **kwargs)
+
+
+def _ready(ctx: Ctx, digest: Hash, scopes: set[str] | None = None) -> None:
+    """The last look before something is sent."""
+    s = _active.get()
     i = ctx.read("Intent", digest)
     t = _target(ctx, i["target"]) if i["target"] else None
     _identity(ctx, scopes)
@@ -472,8 +480,6 @@ def _mutate(ctx: Ctx, digest: Hash, method: str, route: str, kwargs: Doc,
     _authorize(ctx, i, saved=digest)
     ctx.pulse()
     _require(not s.sent, "intent_consumed")
-    s.sent = True
-    return s.api.request(method, route, **kwargs)
 
 
 def _task_path(path: str, t: Doc, version: str) -> str:
@@ -488,12 +494,60 @@ def _operation(path: str) -> str:
     return path
 
 
-def send(ctx: Ctx, intent: Hash) -> Doc:
+def send_round(ctx: Ctx, intents: list[Hash]) -> list[Doc]:
+    """Several uploads at once. Each was approved and saved by itself, and each gets its own answer."""
+    from concurrent.futures import ThreadPoolExecutor
+    s = _active.get()
+    _require(not s.sent, "intent_consumed")
+    calls = []
+    for h in intents:
+        i = ctx.read("Intent", h)
+        _require(i["op"] == "asset", "round_uploads_only")
+        _authorize(ctx, i, saved=h)
+        calls.append(_prepare(ctx, i, ctx.read("Effect", i["payload"]), _target(ctx, i["target"])))
+    _ready(ctx, intents[0], {"asset:write"})
+    s.sent = True
+    with ThreadPoolExecutor(6) as pool:
+        replies = [pool.submit(s.api.request, method, route, **kwargs) for method, route, kwargs in calls]
+    return [send(ctx, h, reply.result) for h, reply in zip(intents, replies, strict=True)]
+
+
+def reconcile_round(ctx: Ctx, intents: list[Hash]) -> list[Doc]:
+    """Read several uploads back. One look at the game itself serves them all."""
+    from concurrent.futures import ThreadPoolExecutor
+    from contextvars import copy_context
+    from dataclasses import replace
+    from threading import RLock
+    s = _active.get()
+    _require(all(ctx.read("Intent", h)["op"] == "asset" for h in intents), "round_uploads_only")
+    try:
+        _identity(ctx)
+        t = _target(ctx, ctx.read("Intent", intents[0])["target"])
+        s.shot = (_path(t), _snapshot(ctx, _path(t)))
+    except Exception:
+        s.shot = None  # Each then looks for itself and records what went wrong
+    lock, read = RLock(), ctx.read
+
+    def one_at_a_time(kind: str, digest: Hash) -> Doc:
+        with lock:
+            return read(kind, digest)
+
+    calm = replace(ctx, read=one_at_a_time)
+    with ThreadPoolExecutor(4) as pool:
+        rows = [pool.submit(copy_context().run, reconcile, calm, h) for h in intents]
+    seen = {canonical([name, body]): (name, body) for name, body in s.facts}
+    s.facts[:] = seen.values()
+    return [row.result() for row in rows]
+
+
+def send(ctx: Ctx, intent: Hash, answer: Any = None) -> Doc:
+    """Send one saved effect. An upload of a round was sent already, and answer gives what Roblox said to it."""
     from release import launch
     s = _active.get()
     i = ctx.read("Intent", intent)
-    _require(not s.sent, "intent_consumed")
-    _authorize(ctx, i, saved=intent)
+    if not answer:
+        _require(not s.sent, "intent_consumed")
+        _authorize(ctx, i, saved=intent)
     e = ctx.read("Effect", i["payload"])
     op = i["op"]
     try:
@@ -504,9 +558,12 @@ def send(ctx: Ctx, intent: Hash) -> Doc:
         t = _target(ctx, i["target"]) if i["target"] else {}
         extra = {"asset": {"asset:write"}, "listing": {"asset:write"},
                  "grant_use": {"asset-permissions:write"}}.get(op)
-        _identity(ctx, extra)
-        method, route, kwargs = _prepare(ctx, i, e, t)
-        reply = _mutate(ctx, intent, method, route, kwargs, extra)
+        if answer:
+            reply = answer()
+        else:
+            _identity(ctx, extra)
+            method, route, kwargs = _prepare(ctx, i, e, t)
+            reply = _mutate(ctx, intent, method, route, kwargs, extra)
         path = resource = version = None
         if op == "create":
             resource, root = _rid(reply["universeId"]), _rid(reply["rootPlaceId"])
@@ -606,6 +663,7 @@ def _investigate(ctx: Ctx, digest: Hash, i: Doc) -> Doc:
     """A changed remote state is incident evidence, never an acknowledgement."""
     from release import launch
     details: Doc = {}
+    s = _active.get()
     try:
         e = ctx.read("Effect", i["payload"])
         if i["op"] == "create":
@@ -622,7 +680,7 @@ def _investigate(ctx: Ctx, digest: Hash, i: Doc) -> Doc:
             validate("Target", t)
         else:
             _identity(ctx)
-            before, t = t, _snapshot(ctx, _path(t))[0]
+            before, t = t, (s.shot[1] if s.shot and s.shot[0] == _path(t) else _snapshot(ctx, _path(t)))[0]
         details["target"] = _observed(ctx, t)
         if i["op"] in ("test", "asset"):
             # A test changes nothing on Roblox, so a lost one is simply run again. A lost upload is sent again too:
@@ -657,7 +715,7 @@ def reconcile(ctx: Ctx, intent: Hash) -> Doc:
     s = _active.get()
     i = ctx.read("Intent", intent)
     _require(i["run"] == ctx.run and s.has("IntentSaved", intent)
-             and s.state["pending"] == [intent], "intent_unflushed")
+             and intent in s.state["pending"], "intent_unflushed")
     ack = next(((h, r) for h, r in _receipts(ctx, intent) if s.has("Received", h)), None)
     if not ack or ack[1]["status"] == "uncertain":
         return _investigate(ctx, intent, i)
@@ -668,12 +726,13 @@ def reconcile(ctx: Ctx, intent: Hash) -> Doc:
     try:
         if op in _BROWSER:
             return launch._after_step(ctx, intent, h)
-        _identity(ctx)
+        if not s.shot:
+            _identity(ctx)
         if op == "create" and r["status"] == "rejected":
             return _receipt(ctx, intent, "rejected", r["reason"], **details)
         before = _target(ctx, i["target"]) if i["target"] else {}
         path = _path(before) if before else r["operation"]
-        t, settings, _ = _snapshot(ctx, path)
+        t, settings, _ = s.shot[1] if s.shot and s.shot[0] == path else _snapshot(ctx, path)
         if t["visibility"] == "public" and before.get("visibility") == "public":
             launch._reach(ctx, t)
         details["target"] = _observed(ctx, t)

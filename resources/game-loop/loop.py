@@ -641,6 +641,8 @@ def run(game: Path, log: Journal, now: Clock, perform: Callable[[Ctx, Work], Non
                 event = log.append(work.name, log.read(_BODY[work.name], h), **kw)
                 if work.name == "IntentSaved":
                     pending_send = event["body"]
+                    for _, h in work.refs[1:]:  # Uploads that go in the same round
+                        log.append(work.name, log.read("Intent", h))
             elif work.kind == "stop":
                 if work.name == "AWAITING_APPROVAL":
                     report.render(game, state, tuple(hist.events), hist)
@@ -660,10 +662,13 @@ def run(game: Path, log: Journal, now: Clock, perform: Callable[[Ctx, Work], Non
                 if work.kind == "model" or dict(work.refs).get("trial"):
                     failures = 0
                 if work.name == "reconcile" and hist.state["pending"]:
-                    _, receipt = _View(hist.state, hist.events, hist).last("Reconciled")
-                    if not receipt or receipt["status"] != "pending":
+                    # Each upload that is still waiting, the oldest last
+                    left = [r for _, r in _View(hist.state, hist.events, hist).rows("Reconciled", hist.state["generation"]-1)
+                            if r["intent"] in hist.state["pending"]]
+                    if not left or any(r["status"] != "pending" for r in left):
                         failure = "reconciliation_failed"
                     else:
+                        receipt = left[-1]
                         attempts = [w for _, w in v.rows("Waiting") if w["key"] == receipt["key"]]
                         end = datetime.fromisoformat(attempts[0]["deadline"]) if attempts else min(
                             now()+timedelta(hours=6), datetime.fromisoformat(admission["deadline"]))

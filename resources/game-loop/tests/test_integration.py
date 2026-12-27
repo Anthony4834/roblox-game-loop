@@ -51,6 +51,7 @@ class World(core._World):
         self.paint=set()
         self.seen_paint=set()
         self.failure=None
+        self.rounds=[]
 
     def perform(self,ctx,work):
         self.calls[work.kind+"."+work.name]+=1
@@ -92,8 +93,10 @@ class World(core._World):
             if verb=="send":
                 intent=ctx.read("Intent",refs["intent"])
                 op=intent["op"]
-                self.calls["send."+op]+=1
-                broker._armed.remove((ctx.game,ctx.run,refs["intent"]))
+                together=list(ctx.read.state["pending"])
+                self.rounds.append((op,len(together)))
+                self.calls["send."+op]+=len(together)
+                broker._armed.difference_update((ctx.game,ctx.run,h) for h in together)
                 if op=="test":
                     e=ctx.read("Effect",intent["payload"])
                     api.result.update(runId=e["nonce"],observed=e["expected"])
@@ -371,6 +374,8 @@ class Integration(unittest.TestCase):
                 self.assertEqual(world.calls["send.catalog_off"],int(public))
                 self.assertEqual(world.calls["send.grant_use"],1)  # One call covers all five
                 self.assertEqual(world.calls["send.asset"],5)
+                self.assertGreater(max(n for op,n in world.rounds if op=="asset"),1)  # Several files in one round
+                self.assertEqual({n for op,n in world.rounds if op!="asset"},{1})
                 self.assertTrue((game/"loop/releases"/trace["versions"][-1]/"game.rbxl").read_bytes().startswith(b"<roblox!"))
                 TRACES[stop["outcome"]]=trace
 

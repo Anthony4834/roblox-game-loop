@@ -102,7 +102,7 @@ def _bundle(ctx,h):
 
 
 def stage(ctx,v,ask,advance):
-    from machine import _work, _save, _halt
+    from machine import BATCH, _work, _save, _halt
     s = v.s
     for _,probe in v.rows("Probed"):
         for cap in probe["capabilities"]:
@@ -119,7 +119,10 @@ def stage(ctx,v,ask,advance):
                 continue
             if d["subject"]==subject or others is not None and any(f["sha"]==subject and f["path"]==logical+".json"
                     for f in (_bundle(ctx,d["subject"]) or ())):
-                return _save(ctx,v,effect,logical,approval)
+                agreed = {(f["path"],f["sha"]) for f in (_bundle(ctx,d["subject"]) or ())}
+                beside = [(e,name) for e in others or () if effect["op"]=="asset"
+                          and ((name:="asset-"+(h:=ctx.put("Effect",e))[:32])+".json",h) in agreed]
+                return _save(ctx,v,effect,logical,approval,beside[:BATCH-1])
         if others:
             from machine import _manifest
             rows = [(e["op"]+"-"+(h:=ctx.put("Effect",e))[:32]+".json",h) for e in (effect,*others)]

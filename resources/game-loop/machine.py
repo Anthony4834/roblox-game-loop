@@ -673,6 +673,14 @@ def _target(v: _View, target: Doc, *, creating: bool = False) -> None:
         _require(all(bound[k] == target[k] for k in ("universe", "root", "owner")), "drift")
 
 
+def _joins(v: _View, op: str) -> bool:
+    """New uploads do not depend on each other, so several go to Roblox together. Nothing joins once the sending began."""
+    waiting = v.s["pending"]
+    first = next((e["seq"] for e in reversed(v.e) if e["type"] == "IntentSaved" and e["body"] == waiting[0]), 0)
+    return (op == "asset" and 0 < len(waiting) < BATCH and v.last_seq("Dispatched") < first
+            and all(v.r("Intent", h)["op"] == "asset" for h in waiting))
+
+
 def _intent(v: _View, d: Doc, at: str) -> None:
     op, s = d["op"], v.s
     policy = v.r("Policy", v.run["policy"])
@@ -681,7 +689,7 @@ def _intent(v: _View, d: Doc, at: str) -> None:
              and datetime.fromisoformat(at) < datetime.fromisoformat(d["expires"])
              <= datetime.fromisoformat(v.run["deadline"]), "grant")
     approval, decision = v.decision(_AUTH[op], v.epoch)
-    _require(approval and approval == d["decision"] and not s["pending"], "authorization")
+    _require(approval and approval == d["decision"] and (not s["pending"] or _joins(v, op)), "authorization")
     effect = v.r("Effect", d["payload"])
     _require(effect["op"] == op and d["target"] == s["target"], "effect")
     old = [i for _, i in v.rows("IntentSaved") if i["op"] == op and
@@ -734,7 +742,7 @@ def _intent(v: _View, d: Doc, at: str) -> None:
 
 
 def _receipt(v: _View, d: Doc, s: Doc, reconciled: bool) -> None:
-    _require(s["pending"] == [d["intent"]], "unexpected_receipt")
+    _require(d["intent"] in s["pending"], "unexpected_receipt")
     intent = v.r("Intent", d["intent"])
     _require(intent["key"] == d["key"] and (d["proof"] or d["status"] == "uncertain"), "receipt")
     received = next((r for _, r in v.rows("Received") if r["intent"] == d["intent"]), None)
@@ -750,7 +758,7 @@ def _receipt(v: _View, d: Doc, s: Doc, reconciled: bool) -> None:
     if not reconciled or d["status"] in ("pending", "uncertain"):
         s["disposition"] = "unknown" if d["status"] == "uncertain" else "pending"
         return
-    s["pending"] = []
+    s["pending"] = [h for h in s["pending"] if h != d["intent"]]
     if d["status"] == "applied":
         if intent["op"] in ("publish", "create", "audience", "declaration"):
             _require(d["target"], "post_read")
@@ -769,6 +777,8 @@ def _receipt(v: _View, d: Doc, s: Doc, reconciled: bool) -> None:
             s["disposition"] = "deployed_unverified" if intent["build"] else "none"
     else:
         s["disposition"] = "failed"
+    if s["pending"]:
+        s["disposition"] = "pending"
 
 
 def _verify(v: _View, d: Doc, s: Doc, h: str) -> None:
@@ -1108,7 +1118,7 @@ def reduce(state: Doc | None, event: Doc, read: Read) -> Doc:
             _stop(v, d, s, h)
         elif typ == "IntentSaved":
             _intent(v, d, event["at"])
-            s.update(pending=[h], disposition="pending")
+            s.update(pending=[*s["pending"], h], disposition="pending")
         elif typ == "Waiting":
             _require(v.phase not in ("WAIT", "RECONCILE") and d["continuation"] == v.c and
                      datetime.fromisoformat(event["at"]) <= datetime.fromisoformat(d["wake"])
@@ -1149,6 +1159,9 @@ def reduce(state: Doc | None, event: Doc, read: Read) -> Doc:
             raise Fault("origin", "Event outside its allowed dispatch")
     return validate("State", s)
 
+
+
+BATCH = 12  # Uploads in one round. Roblox takes 60 a minute.
 
 
 def _work(kind: str, name: str, **refs: Hash) -> Work:
@@ -1788,14 +1801,18 @@ def _trial(ctx: Ctx, v: _View, mode: str, persona: str | None = None,
         durationMs={"perf":900000 if v.rc and repeat == 1 else 100000,"explore":600000 if persona in _PANEL else 300000}.get(mode,90000), fixture=fixture, expected=expected))
 
 
-def _save(ctx: Ctx, v: _View, effect: Doc, logical: str, decision: str) -> Work:
+def _save(ctx: Ctx, v: _View, effect: Doc, logical: str, decision: str, beside: Iterable[tuple[Doc, str]] = ()) -> Work:
+    """Save one intent, or an upload with others beside it that are sent in the same round."""
     from release import broker
     op = effect["op"]
-    attempt = 1 + sum(d["logical"] == logical and d["op"] == op for _, d in v.rows("IntentSaved"))
-    # A setting is safe to send again. So is an upload, but each one counts towards Roblox's monthly limit.
-    _require(attempt <= {"configure": 9, "listing": 9, "asset": 9}.get(op, 2), "attempt_limit")
-    intent = broker.intent(ctx, op, logical, effect, decision, v.s["target"], v.build, attempt)
-    return _commit(ctx, "IntentSaved", intent)
+    tries = Counter((d["op"], d["logical"]) for _, d in v.rows("IntentSaved"))
+    saved = []
+    for body, name in ((effect, logical), *beside):
+        attempt = 1 + tries[op, name]
+        # A setting is safe to send again. So is an upload, but each one counts towards Roblox's monthly limit.
+        _require(attempt <= {"configure": 9, "listing": 9, "asset": 9}.get(op, 2), "attempt_limit")
+        saved.append(ctx.put("Intent", broker.intent(ctx, op, name, body, decision, v.s["target"], v.build, attempt)))
+    return _work("commit", "IntentSaved", body=saved[0], **{f"beside{n}": h for n, h in enumerate(saved[1:])})
 
 
 def _remote(ctx: Ctx, v: _View, public: bool) -> Work:

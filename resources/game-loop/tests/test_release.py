@@ -765,6 +765,90 @@ class Gates(unittest.TestCase):
         self.assertEqual(w.remote.art["icon"], "assets/32")
         self.fault("effect_applied", w.arm, dict(closed, name="listing store-icon.png"))
 
+    def round(self, count: int = 3) -> list[str]:
+        """Several uploads approved together, saved one by one and not yet sent."""
+        w = self.w
+        first = w.effect("asset")
+        effects = [dict(first, input=w.blob(b"\x89PNG\r\n\x1a\n" + bytes([n])), name=f"Part {n}") for n in range(count)]
+        named = {f"part-{n}.json": w.put("Effect", e) for n, e in enumerate(effects)}
+        cursor = dict(phase="SEGMENT", segment=None, milestone="rc", step=None)
+        w.decision = w.origin("Decision", dict(action="approve_stage", subject=w.manifest(**named), plan=None, spec=None,
+                    target=w.target, build=w.build, evidence=[w.proof], reason="Approved", counterevidence=[], tasks=[],
+                    recheck=[], cursor=cursor))
+        w.s.sent, w.s.api = False, w.remote
+        intents = [b.intent(w.ctx, "asset", f"part-{n}", e, w.decision, w.target, w.build, 1) for n, e in enumerate(effects)]
+        saved = [w.record("IntentSaved", i) for i in intents]
+        w.s.state["pending"] = list(saved)
+        w.remote.writes.clear()
+        return saved
+
+    def settle(self, verb: str, first: str) -> list[Doc]:
+        w = self.w
+        w.s.shot = None
+        rows = b._dispatch(w.ctx, verb, {"intent": first})
+        for name, body in rows:
+            left = list(w.s.state["pending"])
+            w.record(name, body)
+            if name == "Reconciled":
+                done = body["status"] in ("applied", "absent", "rejected")
+                w.s.state["pending"] = [h for h in left if not done or h != body["intent"]]
+        return rows
+
+    def test_several_uploads_go_together(self) -> None:
+        w = self.w
+        saved = self.round()
+        for h in saved:
+            b._authorize(w.ctx, w.read("Intent", h), saved=h)
+        rows = self.settle("send", saved[0])
+        self.assertEqual([(n, r["intent"], r["status"]) for n, r in rows], [("Received", h, "pending") for h in saved])
+        self.assertEqual(len(w.remote.writes), 3)
+        sent = {kw["files"]["fileContent"][1] for _, _, kw in w.remote.writes}
+        self.assertEqual(len(sent), 3)
+        for _, r in rows:  # Each answer belongs to the file it was sent for
+            got = w.remote.assets[r["operation"].split("/")[1]]["displayName"]
+            self.assertEqual(w.read("Effect", w.read("Intent", r["intent"])["payload"])["name"], got)
+        self.fault("intent_consumed", c.send_round, w.ctx, saved)
+        rows = self.settle("reconcile", saved[0])
+        self.assertEqual([n for n, _ in rows], ["Reconciled"] * 3 + ["Inspected"])  # One look at the game for all
+        self.assertEqual({r["status"] for n, r in rows if n == "Reconciled"}, {"applied"})
+        self.assertEqual(w.s.state["pending"], [])
+        self.assertEqual(len({r["resource"] for _, r in rows[:3]}), 3)
+
+    def test_a_round_that_is_half_ready_keeps_only_the_rest(self) -> None:
+        w = self.w
+        saved = self.round()
+        self.settle("send", saved[0])
+        real = w.remote.read
+        late = w.remote.assets and max(w.remote.assets, key=int)
+        w.remote.read = lambda route, params: dict(path="operations/" + late, done=False) \
+            if route == "/assets/v1/operations/" + late else real(route, params)
+        rows = self.settle("reconcile", saved[0])
+        self.assertEqual(sorted(r["status"] for n, r in rows if n == "Reconciled"), ["applied", "applied", "pending"])
+        self.assertEqual(len(w.s.state["pending"]), 1)
+        w.remote.read = real
+        self.assertEqual(self.settle("reconcile", w.s.state["pending"][0])[0][1]["status"], "applied")
+        self.assertEqual(len(w.remote.writes), 3)
+
+    def test_a_round_whose_answer_was_lost_is_read_back_and_can_go_again(self) -> None:
+        w = self.w
+        saved = self.round()
+        rows = self.settle("reconcile", saved[0])
+        self.assertEqual({r["status"] for n, r in rows if n == "Reconciled"}, {"absent"})
+        self.assertFalse(w.remote.writes)
+        self.assertEqual(w.s.state["pending"], [])
+
+    def test_a_round_holds_uploads_only_and_no_file_twice(self) -> None:
+        w = self.w
+        saved = self.round(2)
+        twin = dict(w.read("Intent", saved[1]))
+        first = w.read("Intent", saved[0])
+        other = w.put("Intent", dict(twin, payload=first["payload"], key=b._hash(canonical([w.ctx.run, b._OWNER, "asset",
+            twin["logical"], U, P, twin["prior"], first["payload"]]))))
+        w.s.events = tuple(dict(e, body=other) if e["body"] == saved[1] else e for e in w.s.events)
+        w.s.state["pending"] = [saved[0], other]
+        with self.assertRaises(Fault):
+            b._authorize(w.ctx, w.read("Intent", saved[0]), saved=saved[0])
+
     def test_the_same_place_file_publishes_again_for_a_new_build(self) -> None:
         w = self.w
         w.apply(w.effect("publish"), logical="publish-one")

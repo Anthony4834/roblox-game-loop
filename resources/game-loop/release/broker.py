@@ -145,6 +145,7 @@ class _Session:
     facts: list[tuple[str, Doc]] = field(default_factory=list)
     sent: bool = False
     inventory: set[str] = field(default_factory=set)
+    shot: Any = None  # One look at the live game serves every upload of a round
     index: tuple[int, dict[str, list[Doc]]] = (-1, {})
 
     def answers(self, ctx: Ctx, key: str) -> list[Doc]:
@@ -326,6 +327,10 @@ def _authorize(ctx: Ctx, i: Doc, *, saved: Hash | None = None) -> None:
             _require(e["actor"] == "supervisor" and not e["job"] and e["fence"] == 0, "intent_actor")
             continue
         old = ctx.read("Intent", e["body"])
+        if saved and e["body"] in s.state["pending"]:  # Another upload of the same round
+            _require(op == old["op"] == "asset" and i["logical"] != old["logical"] and
+                     ctx.read("Effect", old["payload"])["input"] != effect["input"], "effect_pending")
+            continue
         final = list(_receipts(ctx, e["body"], final=True))
         _require(final and final[-1][1]["status"] in ("applied", "absent", "rejected"), "effect_pending")
         if old["op"] != op:
@@ -345,7 +350,7 @@ def _authorize(ctx: Ctx, i: Doc, *, saved: Hash | None = None) -> None:
             previous += 1
     _require(i["attempt"] == previous + 1, "attempt_sequence")
     if saved:
-        _require(s.latest("IntentSaved") == saved and s.state["pending"] == [saved] and
+        _require(saved in s.state["pending"] and s.latest("IntentSaved") == s.state["pending"][-1] and
                  not list(_receipts(ctx, saved)), "intent_consumed")
 
 
@@ -612,6 +617,12 @@ def _publisher_preflight(ctx: Ctx) -> tuple[tuple[Doc, ...], Doc]:
     return caps, access
 
 
+def _round(ctx: Ctx, refs: dict[str, Hash], state: Doc | None = None) -> list[Hash]:
+    """The saved uploads that go together with this one, or only this one."""
+    pending = (state or {}).get("pending") or []
+    return list(pending) if refs["intent"] in pending else [refs["intent"]]
+
+
 def _dispatch(ctx: Ctx, verb: str, refs: dict[str, Hash]) -> tuple[tuple[str, Doc], ...]:
     from release import cloud, launch
     s = _active.get()
@@ -634,10 +645,12 @@ def _dispatch(ctx: Ctx, verb: str, refs: dict[str, Hash]) -> tuple[tuple[str, Do
         result = cloud.inspect(ctx, refs["binding"])
     elif verb == "catalog":
         result = launch.catalog(ctx, refs["target"])
-    elif verb == "send":
-        result = cloud.send(ctx, refs["intent"])
-    elif verb == "reconcile":
-        result = cloud.reconcile(ctx, refs["intent"])
+    elif verb in ("send", "reconcile"):
+        together = _round(ctx, refs, s.state)
+        if len(together) > 1:
+            rows = (cloud.send_round if verb == "send" else cloud.reconcile_round)(ctx, together)
+            return (*((_EVENTS[verb][0], r) for r in rows), *s.facts)
+        result = getattr(cloud, verb)(ctx, refs["intent"])
     else:
         tests = tuple(_files(ctx, refs["tests"]).values())
         v = cloud.verify(ctx, refs["intent"], refs["receipt"], tests, refs.get("publicProof"))
@@ -682,7 +695,8 @@ def _job(ctx: Ctx, verb: str, refs: dict[str, Hash]) -> Doc | None:
         _require(saved and saved["seq"] < dispatch["seq"] and
                  not any(saved["seq"] < e["seq"] < dispatch["seq"]
                                    for e in s.rows("Dispatched")), "intent_unflushed")
-        _authorize(ctx, ctx.read("Intent", refs["intent"]), saved=refs["intent"])
+        for h in _round(ctx, refs, s.state):
+            _authorize(ctx, ctx.read("Intent", h), saved=h)
     return job
 
 
@@ -808,7 +822,8 @@ def _exchange(ctx: Ctx, data: bytes) -> tuple[int, bytes]:
                 p.wait()
 
 
-def _import(ctx: Ctx, verb: str, refs: dict[str, Hash], status: int, data: bytes) -> tuple[tuple[str, Doc], ...]:
+def _import(ctx: Ctx, verb: str, refs: dict[str, Hash], status: int, data: bytes,
+            together: list[Hash] | None = None) -> tuple[tuple[str, Doc], ...]:
     _require(len(data) <= _TOTAL and data.endswith(b"\n"), "ipc_incomplete")
     frames = []
     for line in data.splitlines():
@@ -844,6 +859,12 @@ def _import(ctx: Ctx, verb: str, refs: dict[str, Hash], status: int, data: bytes
                      and f["name"] in _TYPES, "ipc_frame")
             events.append((f["name"], validate(_TYPES[f["name"]], f["body"])))
     names = tuple(n for n, _ in events)
+    if verb in ("send", "reconcile"):
+        together = together or [refs.get("intent")]
+        _require(names[:len(together)] == _EVENTS[verb] * len(together), "ipc_facts")
+        for h, (_, record) in zip(together[1:], events[1:]):
+            _require(record["intent"] == h and record["key"] == ctx.read("Intent", h)["key"], "ipc_binding")
+        names = names[len(together)-1:]
     _require(names == _EVENTS[verb] or verb == "reconcile" and names[:1] == ("Reconciled",)
              and names[1:] == tuple(k for k in ("Inspected", "CatalogRead", "Measured") if k in names),
              "ipc_facts")
@@ -865,10 +886,11 @@ def call(ctx: Ctx, verb: str, refs: dict[str, Hash]) -> tuple[tuple[str, Doc], .
     """The supervisor must append this batch before requesting another operation."""
     request = _request(ctx.run, verb, refs)
     ctx.pulse()
+    together = _round(ctx, refs, getattr(ctx.read, "state", None)) if "intent" in refs else []
     if verb == "send":
-        ticket = (ctx.game, ctx.run, refs["intent"])
-        _require(ticket in _armed, "send_not_armed")
-        _armed.remove(ticket)
+        tickets = {(ctx.game, ctx.run, h) for h in together}
+        _require(tickets <= _armed, "send_not_armed")
+        _armed.difference_update(tickets)
         grant(_POLICY, _PIN)
     try:
         if verb=="send":
@@ -883,12 +905,12 @@ def call(ctx: Ctx, verb: str, refs: dict[str, Hash]) -> tuple[tuple[str, Doc], .
                     set(end) == {"type", "ok", "code"} and output == canonical(end) + b"\n"):
                 validate("Id", end["code"])
                 raise _PreSend(end["code"], "Publisher denied operation")
-        return _import(ctx, verb, refs, status, output)
+        return _import(ctx, verb, refs, status, output, together)
     except _PreSend:
         raise
     except Exception as exc:
         if verb == "send":
-            return (("Received", _receipt(ctx, refs["intent"], "uncertain", "publisher_reply_lost")),)
+            return tuple(("Received", _receipt(ctx, h, "uncertain", "publisher_reply_lost")) for h in together)
         if isinstance(exc, Fault):
             raise
         raise Fault("publisher_protocol", "Incomplete publisher reply") from None
