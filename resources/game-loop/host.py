@@ -165,10 +165,12 @@ def own(user: str) -> int:
 - publish private versions of that game and test them
 It never spends Robux, never touches your other games, and never makes a game public or sells anything until you approve
 that exact version.""")
-    if not sys.stdin.isatty():
-        raise SystemExit("Run this yourself in a terminal")
-    if input("Type yes to allow this: ").strip().lower() != "yes":
-        raise SystemExit("Nothing changed")
+    try:
+        yes = sys.stdin.isatty() and input("Type yes to allow this: ").strip().lower() == "yes"
+    except EOFError:
+        yes = False
+    if not yes:
+        raise SystemExit("Nothing changed. Run this yourself in a terminal and type yes")
     from contracts import canonical, validate
     grant = json.loads((HOME/"policy/grants.json").read_bytes())
     grant.update(owner=user, ownerEvidence=None)
@@ -183,7 +185,19 @@ that exact version.""")
     return 0
 
 
+def packages() -> bool:
+    """Whether the loop's Python packages are installed at the locked versions."""
+    from importlib.metadata import PackageNotFoundError, version
+    wanted = re.findall(r"^([\w.-]+)==(\S+)", (HOME/"requirements.lock").read_text(encoding="utf8"), re.M)
+    try:
+        return bool(wanted) and all(version(name) == number for name, number in wanted)
+    except PackageNotFoundError:
+        return False
+
+
 def main(argv: list[str]) -> int:
+    if argv == ["packages"]:
+        return not packages()
     if argv[:1] == ["own"] and len(argv) == 2:
         return own(argv[1])
     if argv[:1] == ["set"] and len(argv) == 3 and argv[1] in ("use", "effort") and re.fullmatch(_FORMS[argv[1]], argv[2]):

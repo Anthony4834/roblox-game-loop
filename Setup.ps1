@@ -60,10 +60,16 @@ if ($Check) {
 # Python and the loop's own packages
 function Get-Python {
     $usual = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python313\python.exe'
-    if ((Test-Path $usual) -or -not (Get-Command py -ErrorAction SilentlyContinue)) { return $usual }
+    if (Test-Path $usual) { return $usual }
     $ErrorActionPreference = 'SilentlyContinue'
-    $found = & py -3.13 -I -c 'import sys;print(sys.executable)' 2>$null
-    if ($LASTEXITCODE -eq 0 -and $found) { $found } else { $usual }
+    $ask = 'import sys;print(sys.executable if sys.version_info[:2]==(3,13) else str())'
+    foreach ($try in @(@('py', '-3.13'), @('python'))) {
+        if (-not (Get-Command $try[0])) { continue }
+        $more = @($try | Select-Object -Skip 1)
+        $found = & $try[0] @more -I -c $ask 2>$null
+        if ($LASTEXITCODE -eq 0 -and $found) { return $found }
+    }
+    $usual
 }
 $python = Get-Python
 if (-not (Test-Path $py)) {
@@ -72,7 +78,7 @@ if (-not (Test-Path $py)) {
     & $python -m venv (Join-Path $local 'venv'); Assert-Exit 'Python environment'
 }
 $lock = Join-Path $loop 'requirements.lock'
-& $py -I -B -c "import re,sys;from importlib.metadata import version as v;[sys.exit(1) for n,w in re.findall(r'^([\w.-]+)==(\S+)',open(sys.argv[1]).read(),re.M) if v(n)!=w]" $lock 2>$null
+Invoke-Host packages
 if ($LASTEXITCODE) {
     & $py -m pip install --disable-pip-version-check --quiet --require-hashes -r $lock; Assert-Exit 'Python packages'
 }
