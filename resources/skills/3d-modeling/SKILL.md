@@ -11,6 +11,16 @@ Apply [Semichenko's workflow](https://x.com/semichenkko/status/21256079279395513
 
 These are the owner's rulings for game models. They outrank the general advice below. A newer ruling in the game's `owner-notes.md` outranks them, and a brief that asks for another style keeps that style.
 
+### Every project
+
+- **Start from the real thing.** Find a reference photo or the supplied reference before building, and take proportions, joints and spacing from it. Where nothing can be looked up, work from how the real object is made and say that the proportions are estimates.
+- **Every detail has a job.** It holds something, opens something or is how the real object is built. Pillars that carry nothing, a second sign on one building, holes in paper for no reason and machinery nobody uses are slop. Leave a detail out rather than fake it. A pot has a handle on either side, like a real pot.
+- **Place things on purpose.** Even spacing where the real place has it. Nothing collides, floats, blocks a path or stairs, or leaves a gap into the void. Doors fit the player and lead somewhere. Repeated things vary in shape and not only in order.
+- **Do the real version the first time.** Model it in Blender from reusable pieces. Use a placeholder only when the owner asks for one. Use supplied models and art as they are and never generate a substitute for them.
+- **Ask the reviewer the owner's question.** Show screenshots of every side beside the reference and ask: "Does this look weird, off, redundant, or otherwise poorly designed?" Fix what comes back and ask again.
+
+### Cartoon games, which means every Roblox game
+
 - **Smooth and elegant, never play dough.** The bar is the physical models of Collect the Fallen Stars and the approved glue stick in `resources/game-loop/genre/examples/approved.png`. A model is one smooth moulded piece with soft but held edges, printed colours and labels, and its own soft shade. Play dough means lumpy volumes, edges that melt away, pushed-in seams and highlights that wobble. Blocks, balls and tubes stuck together are the other failure. Redo either one.
 - **Smooth comes from the cage.** Use all-quad Catmull-Clark cages with support loops and intentional creases. Use no bevels, booleans, weighted normals or custom split normals for these models. Triangulate only the export copy.
 - **Red car paint after every shape change.** View the model in Blender's `metal_carpaint.exr` matcap from several grazing angles. The highlights must run on without bands, dents, pinches or facets. Fix the cage, never the picture.
@@ -18,9 +28,14 @@ These are the owner's rulings for game models. They outrank the general advice b
 - **Every item has its own outline.** Within a set no two share a base shape with other parts on it. Line the set up as plain silhouettes. Each one must be told apart without colour.
 - **Faces only where they belong.** Not everything needs googly eyes. An object stays an object. Where the face is the joke, as on a head, use a few big simple shapes: two eyes, a mouth, some big teeth and a few drawn creases. The model for that is a cartoon face stuck in a silly expression, not a realistic one. Leave out added props, brows, ears and freckles.
 - **What moves in real life moves in the game.** A fly flaps, a tail swings, a flame flickers. Plan the moving pieces before building, keep them separate, and record the pivot, axis and range of each. A static version is unfinished.
+- **Ordinary things, not big things.** A glue stick or a battery is funny. An impossible or giant object is only big.
 - **Good from behind.** The player's camera often sees the back, so it gets the same care as the front.
 - **Good at menu size.** Show an owned thing as a sharp rendered picture of its real model. Draw it as a 2D icon when it is not a model in the game.
 - **One category at a time, one model at a time.** Finish a category before the next one. Give every single model its own pass and its own review by a fresh reviewer, Astra 6.3 on High or above where it is available. A review of the whole set at once does not count. A model that fails is reworked and reviewed again before the category is called done.
+
+### Realistic worlds
+
+The smooth moulded look is wrong here. The owner turned down "very smooth and toyish" assets and flat colours that "look like plastic". Model the details the real object has and give it real materials with grain, wear and depth. Give each building its own shape and windows, with depth in the facade. Keep rooms open, with one clear purpose and few walls.
 
 ## Plan from evidence
 
