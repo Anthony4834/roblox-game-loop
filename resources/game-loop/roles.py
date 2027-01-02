@@ -47,7 +47,7 @@ _SECTIONS = {
     "evaluation": ("copy", "play", *_PERSONAS, "rubric", "qa", "listen", "judge", "probe"),
 }
 _SKILL = Path(__file__).resolve().parents[1]/"skills/3d-modeling/SKILL.md"
-_SKILL_HASH = "ef59e1f754a0e74f0d3447b9b3e4684138a961625f6183557a0b5c6444620bc9"
+_SKILL_HASH = "9e605437e32183992d6ada95c73e73ce7e097bdd4646e0c5156b05edb918b85b"
 
 
 def _need(condition: object, code: str) -> None:

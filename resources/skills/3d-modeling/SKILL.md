@@ -7,6 +7,21 @@ description: Use for all 3D modeling and modelling work. Build, edit, sculpt, ri
 
 Apply [Semichenko's workflow](https://x.com/semichenkko/status/2125607927939551327) across tools. Follow the user's design, target format and project conventions. For edits, focus on the affected parts and preserve the rest of the asset.
 
+## The owner's standard
+
+These are the owner's rulings for game models. They outrank the general advice below. A newer ruling in the game's `owner-notes.md` outranks them, and a brief that asks for another style keeps that style.
+
+- **Smooth and elegant, never play dough.** The bar is the physical models of Collect the Fallen Stars and the approved glue stick in `resources/game-loop/genre/examples/approved.png`. A model is one smooth moulded piece with soft but held edges, printed colours and labels, and its own soft shade. Play dough means lumpy volumes, edges that melt away, pushed-in seams and highlights that wobble. Blocks, balls and tubes stuck together are the other failure. Redo either one.
+- **Smooth comes from the cage.** Use all-quad Catmull-Clark cages with support loops and intentional creases. Use no bevels, booleans, weighted normals or custom split normals for these models. Triangulate only the export copy.
+- **Red car paint after every shape change.** View the model in Blender's `metal_carpaint.exr` matcap from several grazing angles. The highlights must run on without bands, dents, pinches or facets. Fix the cage, never the picture.
+- **Simple beats detailed.** The shape carries the idea and the joke. Leave out small details that do not read at game distance. When in doubt, take something away.
+- **Every item has its own outline.** Within a set no two share a base shape with other parts on it. Line the set up as plain silhouettes. Each one must be told apart without colour.
+- **Faces only where they belong.** Not everything needs googly eyes. An object stays an object. Where the face is the joke, as on a head, use a few big simple shapes: two eyes, a mouth, some big teeth and a few drawn creases. The model for that is a cartoon face stuck in a silly expression, not a realistic one. Leave out added props, brows, ears and freckles.
+- **What moves in real life moves in the game.** A fly flaps, a tail swings, a flame flickers. Plan the moving pieces before building, keep them separate, and record the pivot, axis and range of each. A static version is unfinished.
+- **Good from behind.** The player's camera often sees the back, so it gets the same care as the front.
+- **Good at menu size.** Show an owned thing as a sharp rendered picture of its real model. Draw it as a 2D icon when it is not a model in the game.
+- **One category at a time, one model at a time.** Finish a category before the next one. Give every single model its own pass and its own review by a fresh reviewer, Astra 6.3 on High or above where it is available. A review of the whole set at once does not count. A model that fails is reworked and reviewed again before the category is called done.
+
 ## Plan from evidence
 
 - Inspect existing scenes read-only first. In Blender, check relevant objects, dimensions and a viewport image. Protect originals with a working copy or checkpoint before substantial edits. After an import timeout, look for the imported objects before retrying.
@@ -18,7 +33,7 @@ Apply [Semichenko's workflow](https://x.com/semichenkko/status/21256079279395513
 
 For live Blender exploration or focused scene edits, use the available MCP connection. For repeatable builds, save each stage as a rerunnable script and run Blender headlessly. Keep parameters and the editable source. In other tools, preserve equivalent reproducible steps.
 
-**Measurable shapes.** Block out the space and silhouette. Build one part at a time from dimensions and traced profiles. Extrude to measured depth, form openings, bevel hard edges at the right scale and check joins. Resolve geometry before spending time on materials, wear and lighting.
+**Measurable shapes.** Block out the space and silhouette. Build one part at a time from dimensions and traced profiles. Extrude to measured depth, form openings, hold hard edges with support loops (or with bevels where the owner's standard does not apply) and check joins. Resolve geometry before spending time on materials, wear and lighting.
 
 **Organic shapes.** Prefer a sculpted or generated mesh as the starting point. Refine the anatomy and silhouette in 3D. Avoid leaving characters as collections of primitives. Use available, authorized tools and keep private references local unless sharing is authorized.
 
@@ -28,7 +43,7 @@ For live Blender exploration or focused scene edits, use the available MCP conne
 
 - Establish one approved example at the final viewing distance before scaling a style across a set. Keep the camera, lighting and scale fixed for comparisons. Record which features define its quality. Treat reference colors as optional when the user specifies mood alone.
 - Diagnose angularity in isolation. Check the contour in silhouette, the highlight on a neutral material under grazing light, then texture seams with unlit color. A sharp contour needs a better profile or more curve segments. Broken highlights call for checking winding, seams and normals. Painted bands that survive smooth shading need continuous UVs or a new bake.
-- For flowing forms, join tapered curves into coherent surfaces. Allocate segments where curvature changes quickly. Round exposed hard edges with controlled bevels. Interpolate normals over intended curves, including across UV splits, while retaining meaningful creases and level panels. Keep moving parts separate. Avoid using stacked primitives as the final surface of an organic shape.
+- For flowing forms, join tapered curves into coherent surfaces. Allocate segments where curvature changes quickly. Round exposed hard edges with support loops, or with controlled bevels where the owner's standard does not apply. Interpolate normals over intended curves, including across UV splits, while retaining meaningful creases and level panels. Keep moving parts separate. Avoid using stacked primitives as the final surface of an organic shape.
 - Carry gradients across the entire form. Avoid restarting a swatch or highlight on every polygon. Separate reflectivity and roughness from painted color. Where supported, bake high-detail surfaces to a lighter mesh with padded UV islands and appropriate color, normal, roughness and metalness maps. Verify the target's color space and normal convention. Use restrained illumination and atmospheric depth to separate silhouettes. Check with glow disabled too.
 - Reimport the actual export. Confirm that curved surfaces still have varying corner normals and that texture assignments and material channels survive packing and runtime overrides. Inspect at close range, thumbnail size and in the intended lighting. Compare repeated and distant models in motion, preserving origins and silhouette across detail switches. Distinguish geometry counts from measured frame time. A successful load alone cannot establish visual quality.
 

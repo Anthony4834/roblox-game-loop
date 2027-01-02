@@ -45,7 +45,13 @@ Use the words these games use: rebirth, level, wins, pets, eggs, equip, luck, x2
 
 ## Look
 
-One smooth moulded piece with soft held edges, printed colours and its own shade. Never balls, tubes and blocks stuck together. It must be readable at the size of a menu picture, good from behind, and look like it belongs beside its neighbours. A finished small set beats many plain ones.
+One smooth, elegant moulded piece with soft held edges, printed colours and its own shade. Never balls, tubes and blocks stuck together, and never lumpy and melted like play dough. It must be readable at the size of a menu picture, good from behind, and look like it belongs beside its neighbours. A finished small set beats many plain ones.
+
+- THE SHAPE IS THE JOKE. Simple beats detailed. Every item in a set has its own outline and can be told apart as a plain silhouette, never one base shape with other parts on it.
+- NOT EVERYTHING NEEDS GOOGLY EYES. An object stays an object. Where the face is the joke, as on a head, it is a few big simple shapes in a silly frozen expression, never a detailed or realistic face.
+- WHAT MOVES IN REAL LIFE MOVES HERE. A fly flaps and a tail swings. The design names the movement of each such thing, the artist keeps its moving pieces separate and the builder animates them. A static one is unfinished.
+- MENU PICTURES ARE SHARP. A thing the player owns shows a rendered picture of its real model. What is not a model in the game, such as an upgrade, is a drawn 2D icon like the other buttons.
+- ONE AT A TIME. One category is finished before the next, and every single model in it is reviewed on its own.
 
 ## Before a part is called designed
 

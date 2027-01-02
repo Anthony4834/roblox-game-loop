@@ -37,7 +37,7 @@ _PINS = {
     "tools/luau.exe": "225224aaec01b1fce774c12deea6df8570ce02e29ed4b7bc3ed2f4754436c6a4",
     "tools/lune.exe": "78e4ad166e37f7997954403b0f84e521fa8bc2f20c3823e5f4c2ba67ce942a18",
     "tools/rojo.exe": "e73e956676b8b27ff43f2c5d80e040121e49c2f9e8cc69fd65123799473cf6d3",
-    "game-loop/templates/AGENTS.md": "c1b964f31d76f83337153a88dc6e7f7803bb79f534c534d13d1392c67fd70692",
+    "game-loop/templates/AGENTS.md": "9900a95317f38bc0dbcba153c28652a5969514940a1de1080767926737130efb",
     "game-loop/templates/README.md": "3f27bdec6fde70358547aa0ade91f132ba0f237d039486f6693e35066104ee9f",
     "game-loop/templates/Test-Game.ps1": "4c845f538032ff68784bf53ccdcb2566268e74d123e41c82449834beb352f3d5",
     "game-loop/templates/default.project.json": "aa23b732089d3dcb7ce0965886ef8abc639f35ac83e312e82c064b9a82e4266c",
